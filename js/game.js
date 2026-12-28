@@ -227,9 +227,11 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     if (sinking) sinking.age += dt;
 
     aim = state === 'ready' && input.drag ? readAim(input.drag) : null;
-    if (aim) aim.preview = preview(aim);
+    if (aim) { aim.preview = preview(aim); input.drag.pulled = true; }
+    // Pulled back and then returned: letting go now cancels.
+    const cancelling = state === 'ready' && !aim && Boolean(input.drag?.pulled);
     fx.update(dt, sim.ball, isMoving(sim));
-    renderer.draw({ sim, fx, aim, club, sinking, drag: state === 'ready' ? input.drag : null, clock });
+    renderer.draw({ sim, fx, aim, club, sinking, cancelling, clock });
   }
 
   window.addEventListener('keydown', (e) => {

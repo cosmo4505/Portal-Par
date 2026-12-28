@@ -1,7 +1,7 @@
 // Headless playtest: checks every level is well formed and can be cleared for a crown.
 // Run tools/solve.sh, which plays the levels in parallel. One level: jsc -m tools/solve.js -- w1-3
-import { createSim, cloneSim, step, shoot, isMoving } from '../js/physics.js';
-import { BOARD, PHYS, RULES } from '../js/config.js';
+import { createSim, cloneSim, insideOutline, step, shoot, isMoving } from '../js/physics.js';
+import { PHYS, RULES } from '../js/config.js';
 
 const world = JSON.parse(readFile('levels/world1.json'));
 const ANGLES = 180;
@@ -22,7 +22,7 @@ function play(from, angle, power) {
   let steps = 0;
   while (!sim.sunk && (isMoving(sim)) && steps < 240 * 20) { step(sim); steps++; }
   const { x, y } = sim.ball;
-  if (!(x > 0 && y > 0 && x < BOARD.w && y < BOARD.h)) throw new Error(`escaped: ${x},${y}`);
+  if (!insideOutline(sim.outline, x, y)) throw new Error(`escaped: ${x},${y}`);
   sim.seconds = steps / 240;
   return sim;
 }

@@ -14,6 +14,48 @@ function rectPoints({ x, y, w, h, angle = 0 }) {
     .map(([px, py]) => ({ x: cx + px * c - py * s, y: cy + px * s + py * c }));
 }
 
+/**
+ * The edge of the felt as a closed list of points. A level may give its own
+ * `outline` ({ points, corner }), with corners rounded into short segments;
+ * otherwise the course is the full rectangle.
+ */
+export function buildOutline(level) {
+  if (!level.outline) {
+    return [{ x: 0, y: 0 }, { x: BOARD.w, y: 0 }, { x: BOARD.w, y: BOARD.h }, { x: 0, y: BOARD.h }];
+  }
+  const raw = level.outline.points.map(([x, y]) => ({ x, y }));
+  const out = [];
+  raw.forEach((p, i) => {
+    const a = raw[(i + raw.length - 1) % raw.length];
+    const b = raw[(i + 1) % raw.length];
+    const la = Math.hypot(a.x - p.x, a.y - p.y);
+    const lb = Math.hypot(b.x - p.x, b.y - p.y);
+    const cut = Math.min(level.outline.corner ?? 0, la / 2, lb / 2);
+    if (!cut) { out.push(p); return; }
+    const s = { x: p.x + ((a.x - p.x) / la) * cut, y: p.y + ((a.y - p.y) / la) * cut };
+    const e = { x: p.x + ((b.x - p.x) / lb) * cut, y: p.y + ((b.y - p.y) / lb) * cut };
+    for (let k = 0; k <= 8; k++) {
+      const t = k / 8;
+      const u = 1 - t;
+      out.push({
+        x: u * u * s.x + 2 * u * t * p.x + t * t * e.x,
+        y: u * u * s.y + 2 * u * t * p.y + t * t * e.y,
+      });
+    }
+  });
+  return out;
+}
+
+export function insideOutline(points, x, y) {
+  let inside = false;
+  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+    const a = points[i];
+    const b = points[j];
+    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+  }
+  return inside;
+}
+
 /** Turns level JSON into collision shapes: convex point lists plus a rounding radius. */
 export function buildSolids(level) {
   const solids = [];
@@ -51,6 +93,7 @@ export function createSim(level) {
   return {
     level,
     solids,
+    outline: buildOutline(level),
     sand: level.obstacles.filter((o) => o.type === 'sand'),
     gates: solids.filter((s) => s.gate).map((solid) => {
       const k = gateTravel(solid.source, 0);
@@ -58,6 +101,9 @@ export function createSim(level) {
     }),
     ball: { x: level.ball.x, y: level.ball.y, vx: 0, vy: 0 },
     cup: level.cup,
+    checkedX: 0,
+    checkedY: 0,
+    clearance: 0,
     inSand: false,
     overCup: false,
     sunk: false,
@@ -146,24 +192,60 @@ function bounce(sim, nx, ny, material, sx = 0, sy = 0) {
   }
 }
 
+/** Resolves contact with one solid. Returns the free gap, or 0 when they touched. */
 function collideSolid(sim, solid, ox, oy, sx, sy) {
   const b = sim.ball;
   const c = contact(solid.points, b.x - ox, b.y - oy);
   const gap = c.dist - solid.round - PHYS.ballR;
-  if (gap >= 0) return false;
+  if (gap >= 0) return gap;
   b.x -= c.nx * gap;
   b.y -= c.ny * gap;
   bounce(sim, c.nx, c.ny, solid.material, sx, sy);
-  return true;
+  return 0;
 }
 
+/** Offset from the nearest point of segment a-b to (x, y). */
+function fromSegment(a, b, x, y) {
+  const ex = b.x - a.x;
+  const ey = b.y - a.y;
+  const t = Math.max(0, Math.min(1, ((x - a.x) * ex + (y - a.y) * ey) / (ex * ex + ey * ey || 1)));
+  return { x: x - a.x - ex * t, y: y - a.y - ey * t };
+}
+
+/** The ball never covers its own radius in one step, so it is always inside when this runs. */
 function collideFrame(sim) {
   const b = sim.ball;
   const r = PHYS.ballR;
-  if (b.x < r) { b.x = r; bounce(sim, 1, 0, 'wood'); }
-  if (b.x > BOARD.w - r) { b.x = BOARD.w - r; bounce(sim, -1, 0, 'wood'); }
-  if (b.y < r) { b.y = r; bounce(sim, 0, 1, 'wood'); }
-  if (b.y > BOARD.h - r) { b.y = BOARD.h - r; bounce(sim, 0, -1, 'wood'); }
+  const pts = sim.outline;
+  let gap = Infinity;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const o = fromSegment(pts[j], pts[i], b.x, b.y);
+    const d2 = o.x * o.x + o.y * o.y;
+    gap = Math.min(gap, d2);
+    if (d2 >= r * r || d2 === 0) continue;
+    const d = Math.sqrt(d2);
+    const nx = o.x / d;
+    const ny = o.y / d;
+    b.x += nx * (r - d);
+    b.y += ny * (r - d);
+    bounce(sim, nx, ny, 'wood');
+  }
+  return Math.max(0, Math.sqrt(gap) - r);
+}
+
+/**
+ * Everything that never moves. The nearest gap is remembered, and nothing is
+ * checked again until the ball has travelled far enough to possibly close it.
+ */
+function collideStatic(sim) {
+  const b = sim.ball;
+  if (Math.hypot(b.x - sim.checkedX, b.y - sim.checkedY) < sim.clearance) return;
+  let gap = Infinity;
+  for (const s of sim.solids) if (!s.gate) gap = Math.min(gap, collideSolid(sim, s, 0, 0, 0, 0));
+  gap = Math.min(gap, collideFrame(sim));
+  sim.checkedX = b.x;
+  sim.checkedY = b.y;
+  sim.clearance = gap;
 }
 
 function moveGate(gate, dt) {
@@ -182,7 +264,12 @@ function moveGate(gate, dt) {
 function isPinned(sim) {
   const { x, y } = sim.ball;
   const r = PHYS.ballR - 0.5;
-  if (x < r || y < r || x > BOARD.w - r || y > BOARD.h - r) return true;
+  const pts = sim.outline;
+  if (!insideOutline(pts, x, y)) return true;
+  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+    const o = fromSegment(pts[j], pts[i], x, y);
+    if (o.x * o.x + o.y * o.y < r * r) return true;
+  }
   for (const s of sim.solids) {
     if (!s.gate && contact(s.points, x, y).dist - s.round < r) return true;
   }
@@ -249,9 +336,8 @@ export function step(sim, dt = PHYS.step) {
 
   const { vx, vy } = b;
   let gateTouch = false;
-  for (const g of sim.gates) gateTouch = collideSolid(sim, g.solid, g.ox, g.oy, g.vx, g.vy) || gateTouch;
-  for (const s of sim.solids) if (!s.gate) collideSolid(sim, s, 0, 0, 0, 0);
-  collideFrame(sim);
+  for (const g of sim.gates) if (!collideSolid(sim, g.solid, g.ox, g.oy, g.vx, g.vy)) gateTouch = true;
+  collideStatic(sim);
 
   // A gate that would crush the ball against something waits instead, and the
   // ball keeps its own speed so it can settle rather than rattle in the gap.
@@ -260,8 +346,8 @@ export function step(sim, dt = PHYS.step) {
     b.vy = vy;
     sim.gates.forEach((g, i) => Object.assign(g, undo[i], { vx: 0, vy: 0 }));
     for (const g of sim.gates) collideSolid(sim, g.solid, g.ox, g.oy, 0, 0);
-    for (const s of sim.solids) if (!s.gate) collideSolid(sim, s, 0, 0, 0, 0);
-    collideFrame(sim);
+    sim.clearance = 0;
+    collideStatic(sim);
   }
 }
 

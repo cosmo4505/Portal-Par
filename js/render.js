@@ -1,9 +1,12 @@
 // Canvas drawing, on two stacked canvases. The board never changes during a level,
 // so it is painted once; each frame redraws only the few things that move.
 import { AIM, BOARD, PHYS } from './config.js';
+import { buildOutline } from './physics.js';
+import { paintDecor, paintMarkings, drawMovingDecor } from './scenery.js';
 
 const LIGHT = { x: -0.62, y: -0.78 }; // direction towards the lamp, in screen space
 const { w: W, h: H, frame: F } = BOARD;
+const RING = 25; // power ring around the ball
 
 /** Small seeded generator, so wood grain is identical on every repaint. */
 function seeded(seed) {
@@ -56,6 +59,7 @@ export function createRenderer(canvas, stage) {
   board.id = 'board';
   canvas.before(board);
   let level = null;
+  let outline = null;
   let view = null;
   let noise = null;
 
@@ -141,10 +145,10 @@ export function createRenderer(canvas, stage) {
     c.restore();
   }
 
-  function framePath(c) {
+  function outlinePath(c) {
     c.beginPath();
-    roundedRect(c, -F, -F, W + F * 2, H + F * 2, 20);
-    c.rect(0, 0, W, H);
+    for (const p of outline) c.lineTo(p.x, p.y);
+    c.closePath();
   }
 
   function bumperPath(c, o) {
@@ -196,22 +200,24 @@ export function createRenderer(canvas, stage) {
 
     useBoard(c);
     shadow(c, 16, 0.65, 30);
-    c.fillStyle = t.woodDark;
-    c.beginPath();
-    roundedRect(c, -F, -F, W + F * 2, H + F * 2, 20);
+    c.fillStyle = c.strokeStyle = t.woodDark;
+    c.lineJoin = 'round';
+    c.lineWidth = F * 2;
+    outlinePath(c);
+    c.stroke();
     c.fill();
     noShadow(c);
 
     // Felt, clipped so shadows stay on the playfield.
     c.save();
-    c.beginPath();
-    c.rect(0, 0, W, H);
+    outlinePath(c);
     c.clip();
     const felt = c.createRadialGradient(W * 0.42, H * 0.38, 60, W / 2, H / 2, W * 0.62);
     felt.addColorStop(0, t.felt);
     felt.addColorStop(1, t.feltDark);
     c.fillStyle = felt;
     c.fillRect(0, 0, W, H);
+    if (level.decor) paintMarkings(c, level, -view.angle);
     c.fillStyle = noisePattern(c);
     c.fillRect(0, 0, W, H);
 
@@ -280,7 +286,8 @@ export function createRenderer(canvas, stage) {
       c.stroke();
     }
     shadow(c, 11, 0.5);
-    framePath(c);
+    outlinePath(c);
+    c.rect(-W, -H, W * 3, H * 3);
     c.fill('evenodd');
     noShadow(c);
 
@@ -342,47 +349,106 @@ export function createRenderer(canvas, stage) {
       }
     });
 
-    // Frame: four mitred planks.
-    const o = F;
-    const planks = [
-      [[-o, -o], [W + o, -o], [W, 0], [0, 0]],
-      [[W + o, -o], [W + o, H + o], [W, H], [W, 0]],
-      [[W + o, H + o], [-o, H + o], [0, H], [W, H]],
-      [[-o, H + o], [-o, -o], [0, 0], [0, H]],
-    ];
-    c.save();
-    c.beginPath();
-    roundedRect(c, -F, -F, W + F * 2, H + F * 2, 20);
-    c.clip();
-    planks.forEach((points, i) => {
-      const xs = points.map((p) => p[0]);
-      const ys = points.map((p) => p[1]);
-      const x = Math.min(...xs);
-      const y = Math.min(...ys);
+    paintRim(c);
+  }
+
+  /** The wooden rim: one mitred plank per side, cut to the outline's shape. */
+  function paintRim(target) {
+    const t = level.world.theme;
+    const raw = level.outline ? level.outline.points.map(([x, y]) => ({ x, y })) : outline;
+    const fillet = (level.outline?.corner ?? 0) * 0.6;
+    const n = raw.length;
+    const layer = document.createElement('canvas');
+    layer.width = board.width;
+    layer.height = board.height;
+    const c = layer.getContext('2d');
+    useBoard(c);
+    // Mitre direction at every corner; the points run clockwise.
+    const mitre = raw.map((p, i) => {
+      const a = raw[(i + n - 1) % n];
+      const b = raw[(i + 1) % n];
+      const la = Math.hypot(p.x - a.x, p.y - a.y);
+      const lb = Math.hypot(b.x - p.x, b.y - p.y);
+      const n1 = { x: (p.y - a.y) / la, y: -(p.x - a.x) / la };
+      const n2 = { x: (b.y - p.y) / lb, y: -(b.x - p.x) / lb };
+      const k = 1 + n1.x * n2.x + n1.y * n2.y;
+      return { x: (n1.x + n2.x) / k, y: (n1.y + n2.y) / k };
+    });
+    raw.forEach((p, i) => {
+      const q = raw[(i + 1) % n];
+      const m = mitre[i];
+      const k = mitre[(i + 1) % n];
+      const out = F + fillet;
+      const len = Math.hypot(q.x - p.x, q.y - p.y);
       c.save();
       c.beginPath();
-      points.forEach((p) => c.lineTo(p[0], p[1]));
+      c.moveTo(p.x + m.x * out, p.y + m.y * out);
+      c.lineTo(q.x + k.x * out, q.y + k.y * out);
+      c.lineTo(q.x - k.x * fillet, q.y - k.y * fillet);
+      c.lineTo(p.x - m.x * fillet, p.y - m.y * fillet);
       c.closePath();
       c.clip();
-      grain(c, x, y, Math.max(...xs) - x, Math.max(...ys) - y, t.wood, t.woodDark, 90 + i);
+      c.save();
+      c.translate(p.x, p.y);
+      c.rotate(Math.atan2(q.y - p.y, q.x - p.x));
+      grain(c, -out * 2, -out - 4, len + out * 4, out + fillet + 8, t.wood, t.woodDark, 90 + i);
+      c.restore();
       c.strokeStyle = 'rgba(70,34,10,0.45)';
       c.lineWidth = 1.5;
       c.stroke();
       c.restore();
     });
-    c.beginPath();
-    roundedRect(c, -F + 1.5, -F + 1.5, W + F * 2 - 3, H + F * 2 - 3, 19);
-    bevel(c, -F, -F, W + F * 2, H + F * 2, 4);
-    c.restore();
-    c.strokeStyle = 'rgba(60,28,8,0.6)';
-    c.lineWidth = 2;
-    c.strokeRect(-1, -1, W + 2, H + 2);
+    // Keep only the band around the outline.
+    c.lineJoin = 'round';
+    c.globalCompositeOperation = 'destination-in';
+    outlinePath(c);
+    c.lineWidth = F * 2;
+    c.stroke();
+    c.globalCompositeOperation = 'destination-out';
+    c.fill();
+    c.globalCompositeOperation = 'source-atop';
+    // Rounded outer and inner edges, lit from the lamp.
+    const l = unturn(LIGHT.x, LIGHT.y);
+    for (const [shift, colour] of [[-2.5, 'rgba(60,28,8,0.5)'], [2.5, 'rgba(255,248,228,0.7)']]) {
+      const edge = document.createElement('canvas');
+      edge.width = board.width;
+      edge.height = board.height;
+      const e = edge.getContext('2d');
+      useBoard(e);
+      e.fillStyle = e.strokeStyle = colour;
+      e.fillRect(-W, -H, W * 3, H * 3);
+      e.globalCompositeOperation = 'destination-out';
+      e.translate(-l.x * shift, -l.y * shift);
+      e.lineJoin = 'round';
+      e.strokeStyle = '#000';
+      e.lineWidth = F * 2;
+      outlinePath(e);
+      e.stroke();
+      e.fill();
+      c.setTransform(1, 0, 0, 1, 0, 0);
+      c.drawImage(edge, 0, 0);
+      useBoard(c);
+    }
+    target.save();
+    target.setTransform(1, 0, 0, 1, 0, 0);
+    target.drawImage(layer, 0, 0);
+    target.restore();
+    target.strokeStyle = 'rgba(60,28,8,0.6)';
+    target.lineWidth = 2;
+    outlinePath(target);
+    target.stroke();
   }
+
+  const decorKit = () => ({ shadow, noShadow, turn: -view.angle, light: unturn(LIGHT.x, LIGHT.y) });
 
   function paintBoard() {
     const c = board.getContext('2d');
     paintFelt(c);
     paintWood(c);
+    // Props beside the board would sit under the controls on phones.
+    const beside = !view.angle && window.innerHeight > 500;
+    const pieces = level.decor?.filter((d) => beside || (d.x > -F && d.x < W + F));
+    if (pieces) paintDecor(c, pieces, decorKit());
   }
 
   // ---- moving things ------------------------------------------------------
@@ -390,8 +456,10 @@ export function createRenderer(canvas, stage) {
   function drawGates(sim) {
     if (!sim.gates.length) return;
     const t = level.world.theme;
-    // Gates slide into the walls, so cut every wall out of the area they may paint.
+    // Gates slide into the rim and walls, so only let them paint on open felt.
     ctx.save();
+    outlinePath(ctx);
+    ctx.clip();
     for (const o of level.obstacles) {
       if (o.type !== 'wall') continue;
       ctx.beginPath();
@@ -551,11 +619,11 @@ export function createRenderer(canvas, stage) {
     ctx.lineWidth = 5;
     ctx.strokeStyle = 'rgba(12,40,22,0.4)';
     ctx.beginPath();
-    ctx.arc(x, y, 25, 0, 7);
+    ctx.arc(x, y, RING, 0, 7);
     ctx.stroke();
     ctx.strokeStyle = colour;
     ctx.beginPath();
-    ctx.arc(x, y, 25, back - Math.PI * aim.power, back + Math.PI * aim.power);
+    ctx.arc(x, y, RING, back - Math.PI * aim.power, back + Math.PI * aim.power);
     ctx.stroke();
   }
 
@@ -597,7 +665,8 @@ export function createRenderer(canvas, stage) {
     ctx.restore();
   }
 
-  const pullGap = (power) => 5 + power * 88;
+  // Even the softest shot starts with the club clear of the power ring.
+  const pullGap = (power) => RING - PHYS.ballR + 8 + power * 78;
 
   function clubGap(club) {
     if (!club.struck) {
@@ -608,30 +677,23 @@ export function createRenderer(canvas, stage) {
     return -(14 + club.power * 26) * (1 - (1 - u) ** 3);
   }
 
-  /** Where the drag began: returning inside the ring cancels the shot. */
-  function drawDrag(drag, aim) {
-    ctx.setTransform(view.dpr, 0, 0, view.dpr, 0, 0);
-    const r = Math.max(13, api.fullPullPx * AIM.cancelAt);
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = aim ? 'rgba(255,248,230,0.55)' : 'rgba(255,248,230,0.95)';
+  /** Shown on the ball once a pulled-back shot is returned to where the drag began. */
+  function drawCancel({ x, y }) {
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 5;
+    ctx.strokeStyle = 'rgba(225,228,222,0.8)';
     ctx.beginPath();
-    ctx.arc(drag.startX, drag.startY, r, 0, 7);
+    ctx.arc(x, y, RING, 0, 7);
     ctx.stroke();
-    if (aim) {
-      ctx.setLineDash([3, 6]);
-      ctx.beginPath();
-      ctx.moveTo(drag.startX, drag.startY);
-      ctx.lineTo(drag.x, drag.y);
-      ctx.stroke();
-      ctx.setLineDash([]);
-    } else if (Math.hypot(drag.x - drag.startX, drag.y - drag.startY) > 1) {
-      ctx.beginPath();
-      for (const s of [-1, 1]) {
-        ctx.moveTo(drag.startX - 4, drag.startY - 4 * s);
-        ctx.lineTo(drag.startX + 4, drag.startY + 4 * s);
-      }
-      ctx.stroke();
-    }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(-view.angle);
+    ctx.lineWidth = 3;
+    ctx.strokeStyle = '#5b3a26';
+    ctx.beginPath();
+    for (const s of [-1, 1]) { ctx.moveTo(-4.5, -4.5 * s); ctx.lineTo(4.5, 4.5 * s); }
+    ctx.stroke();
+    ctx.restore();
   }
 
   function drawParticles(fx) {
@@ -653,7 +715,7 @@ export function createRenderer(canvas, stage) {
     ctx.globalAlpha = 1;
   }
 
-  function draw({ sim, fx, aim, club, sinking, drag, clock }) {
+  function draw({ sim, fx, aim, club, sinking, cancelling, clock }) {
     const { ball, cup } = sim;
     const sx = fx.shakeX;
     const sy = fx.shakeY;
@@ -684,8 +746,10 @@ export function createRenderer(canvas, stage) {
 
     drawTrail(fx);
     drawGates(sim);
+    if (level.decor) drawMovingDecor(ctx, level, sim.gates[0]?.clock ?? clock, decorKit());
     if (aim) drawAim(sim, aim);
     if (!sinking) drawBall(ball.x, ball.y, sim.overCup ? 1.1 : 1, fx.ballShape(ball), fx);
+    if (cancelling) drawCancel(ball);
     drawFlag(sim, clock);
     if (aim) drawClub(ball.x, ball.y, aim.dx, aim.dy, pullGap(aim.power), 1);
     if (club) {
@@ -694,12 +758,11 @@ export function createRenderer(canvas, stage) {
       drawClub(at.x, at.y, club.dx, club.dy, clubGap(club), fade);
     }
     drawParticles(fx);
-    if (drag) drawDrag(drag, aim);
   }
 
   const api = {
     draw,
-    setLevel(next) { level = next; paintBoard(); },
+    setLevel(next) { level = next; outline = buildOutline(level); paintBoard(); },
     /** Finger travel for a full-power shot, in CSS pixels. */
     get fullPullPx() { return Math.max(110, Math.min(200, Math.min(window.innerWidth, window.innerHeight) * 0.34)); },
     get fullPull() { return api.fullPullPx / view.scale; },
