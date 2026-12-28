@@ -3,7 +3,8 @@
 import { createSim, cloneSim, insideOutline, step, shoot, isMoving } from '../js/physics.js';
 import { PHYS, RULES } from '../js/config.js';
 
-const world = JSON.parse(readFile('levels/world1.json'));
+const allLevels = JSON.parse(readFile('levels/worlds.json')).worlds
+  .flatMap((file) => JSON.parse(readFile(`levels/${file}`)).levels);
 const ANGLES = 180;
 const POWERS = [0.12, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1];
 const WAITS = [0, 0.9, 1.8, 2.7];
@@ -29,7 +30,7 @@ function play(from, angle, power) {
 
 let failed = false;
 const only = globalThis.arguments?.[0];
-const levels = world.levels.filter((l) => !only || l.id === only);
+const levels = allLevels.filter((l) => !only || l.id === only);
 if (!levels.length) throw new Error(`No level called ${only}`);
 for (const level of levels) {
   const waits = level.obstacles.some((o) => o.type === 'gate') ? WAITS : [0];

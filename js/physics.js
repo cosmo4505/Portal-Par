@@ -14,46 +14,47 @@ function rectPoints({ x, y, w, h, angle = 0 }) {
     .map(([px, py]) => ({ x: cx + px * c - py * s, y: cy + px * s + py * c }));
 }
 
-/**
- * The edge of the felt as a closed list of points. A level may give its own
- * `outline` ({ points, corner }), with corners rounded into short segments;
- * otherwise the course is the full rectangle.
- */
-export function buildOutline(level) {
-  if (!level.outline) {
-    return [{ x: 0, y: 0 }, { x: BOARD.w, y: 0 }, { x: BOARD.w, y: BOARD.h }, { x: 0, y: BOARD.h }];
-  }
-  const raw = level.outline.points.map(([x, y]) => ({ x, y }));
-  const out = [];
-  raw.forEach((p, i) => {
-    const a = raw[(i + raw.length - 1) % raw.length];
-    const b = raw[(i + 1) % raw.length];
-    const la = Math.hypot(a.x - p.x, a.y - p.y);
-    const lb = Math.hypot(b.x - p.x, b.y - p.y);
-    const cut = Math.min(level.outline.corner ?? 0, la / 2, lb / 2);
-    if (!cut) { out.push(p); return; }
-    const s = { x: p.x + ((a.x - p.x) / la) * cut, y: p.y + ((a.y - p.y) / la) * cut };
-    const e = { x: p.x + ((b.x - p.x) / lb) * cut, y: p.y + ((b.y - p.y) / lb) * cut };
-    for (let k = 0; k <= 8; k++) {
-      const t = k / 8;
-      const u = 1 - t;
-      out.push({
-        x: u * u * s.x + 2 * u * t * p.x + t * t * e.x,
-        y: u * u * s.y + 2 * u * t * p.y + t * t * e.y,
-      });
-    }
-  });
-  return out;
+/** The course as written in the level: one or more separate islands of { points, corner }. */
+export function courseIslands(level) {
+  if (!level.outline) return [{ points: [[0, 0], [BOARD.w, 0], [BOARD.w, BOARD.h], [0, BOARD.h]], corner: 0 }];
+  return Array.isArray(level.outline) ? level.outline : [level.outline];
 }
 
-export function insideOutline(points, x, y) {
-  let inside = false;
-  for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
-    const a = points[i];
-    const b = points[j];
-    if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
-  }
-  return inside;
+/** The edge of the felt: a closed list of points per island, corners rounded into short segments. */
+export function buildOutline(level) {
+  return courseIslands(level).map(({ points, corner = 0 }) => {
+    const raw = points.map(([x, y]) => ({ x, y }));
+    return raw.flatMap((p, i) => {
+      const a = raw[(i + raw.length - 1) % raw.length];
+      const b = raw[(i + 1) % raw.length];
+      const la = Math.hypot(a.x - p.x, a.y - p.y);
+      const lb = Math.hypot(b.x - p.x, b.y - p.y);
+      const cut = Math.min(corner, la / 2, lb / 2);
+      if (!cut) return [p];
+      const s = { x: p.x + ((a.x - p.x) / la) * cut, y: p.y + ((a.y - p.y) / la) * cut };
+      const e = { x: p.x + ((b.x - p.x) / lb) * cut, y: p.y + ((b.y - p.y) / lb) * cut };
+      return Array.from({ length: 9 }, (_, k) => {
+        const t = k / 8;
+        const u = 1 - t;
+        return {
+          x: u * u * s.x + 2 * u * t * p.x + t * t * e.x,
+          y: u * u * s.y + 2 * u * t * p.y + t * t * e.y,
+        };
+      });
+    });
+  });
+}
+
+export function insideOutline(islands, x, y) {
+  return islands.some((points) => {
+    let inside = false;
+    for (let i = 0, j = points.length - 1; i < points.length; j = i++) {
+      const a = points[i];
+      const b = points[j];
+      if ((a.y > y) !== (b.y > y) && x < ((b.x - a.x) * (y - a.y)) / (b.y - a.y) + a.x) inside = !inside;
+    }
+    return inside;
+  });
 }
 
 /** Turns level JSON into collision shapes: convex point lists plus a rounding radius. */
@@ -69,6 +70,8 @@ export function buildSolids(level) {
         material: 'rubber',
         source: o,
       });
+    } else if (o.type === 'planet') {
+      solids.push({ points: [{ x: o.x, y: o.y }], round: o.r, material: 'wood', source: o });
     } else if (o.type === 'gate') {
       solids.push({ points: rectPoints(o), round: 0, material: 'wood', source: o, gate: true });
     }
@@ -95,6 +98,9 @@ export function createSim(level) {
     solids,
     outline: buildOutline(level),
     sand: level.obstacles.filter((o) => o.type === 'sand'),
+    planets: level.obstacles.filter((o) => o.type === 'planet'),
+    portals: level.obstacles.filter((o) => o.type === 'portal'),
+    leaving: null, // the ring the ball just came out of, ignored until it rolls clear
     gates: solids.filter((s) => s.gate).map((solid) => {
       const k = gateTravel(solid.source, 0);
       return { solid, clock: 0, ox: solid.source.dx * k, oy: solid.source.dy * k, vx: 0, vy: 0 };
@@ -153,7 +159,7 @@ function contact(points, px, py) {
     const ex = b.x - a.x;
     const ey = b.y - a.y;
     const len2 = ex * ex + ey * ey;
-    const t = Math.max(0, Math.min(1, ((px - a.x) * ex + (py - a.y) * ey) / len2));
+    const t = Math.max(0, Math.min(1, ((px - a.x) * ex + (py - a.y) * ey) / (len2 || 1)));
     const qx = px - (a.x + ex * t);
     const qy = py - (a.y + ey * t);
     const d2 = qx * qx + qy * qy;
@@ -216,9 +222,8 @@ function fromSegment(a, b, x, y) {
 function collideFrame(sim) {
   const b = sim.ball;
   const r = PHYS.ballR;
-  const pts = sim.outline;
   let gap = Infinity;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+  for (const pts of sim.outline) for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const o = fromSegment(pts[j], pts[i], b.x, b.y);
     const d2 = o.x * o.x + o.y * o.y;
     gap = Math.min(gap, d2);
@@ -264,9 +269,8 @@ function moveGate(gate, dt) {
 function isPinned(sim) {
   const { x, y } = sim.ball;
   const r = PHYS.ballR - 0.5;
-  const pts = sim.outline;
-  if (!insideOutline(pts, x, y)) return true;
-  for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+  if (!insideOutline(sim.outline, x, y)) return true;
+  for (const pts of sim.outline) for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
     const o = fromSegment(pts[j], pts[i], x, y);
     if (o.x * o.x + o.y * o.y < r * r) return true;
   }
@@ -311,6 +315,46 @@ function cupForces(sim, dt) {
   }
 }
 
+function planetPull(sim, dt) {
+  const b = sim.ball;
+  const v = Math.hypot(b.vx, b.vy);
+  if (!v) return;
+  for (const p of sim.planets) {
+    const dx = p.x - b.x;
+    const dy = p.y - b.y;
+    const d = Math.hypot(dx, dy) || 1e-6;
+    if (d >= p.reach) continue;
+    const a = PHYS.planet.pull * (1 - d / p.reach) * Math.min(1, v / PHYS.planet.fullAbove);
+    b.vx += (dx / d) * a * dt;
+    b.vy += (dy / d) * a * dt;
+  }
+}
+
+/**
+ * Portals come in pairs, each end with a heading in degrees. A ball rolling in
+ * along one heading rolls out along the other; any other angle turns by the same amount.
+ */
+function usePortals(sim) {
+  const b = sim.ball;
+  if (sim.leaving && Math.hypot(b.x - sim.leaving.x, b.y - sim.leaving.y) > PHYS.portal.ring + 4) sim.leaving = null;
+  for (const pair of sim.portals) for (const [from, to] of [[pair.a, pair.b], [pair.b, pair.a]]) {
+    const dx = b.x - from.x;
+    const dy = b.y - from.y;
+    if (from === sim.leaving || Math.hypot(dx, dy) > PHYS.portal.catchAt) continue;
+    const turn = ((to.heading - from.heading) * TAU) / 360;
+    const c = Math.cos(turn);
+    const s = Math.sin(turn);
+    const { vx, vy } = b;
+    sim.events.push({ type: 'portal', from, to, colour: pair.colour, speed: Math.hypot(vx, vy) });
+    b.x = to.x + dx * c - dy * s;
+    b.y = to.y + dx * s + dy * c;
+    b.vx = vx * c - vy * s;
+    b.vy = vx * s + vy * c;
+    sim.leaving = to;
+    return;
+  }
+}
+
 export function step(sim, dt = PHYS.step) {
   if (sim.sunk) return;
   const b = sim.ball;
@@ -319,6 +363,7 @@ export function step(sim, dt = PHYS.step) {
 
   cupForces(sim, dt);
   if (sim.sunk) return;
+  if (sim.planets.length) planetPull(sim, dt);
 
   const wasInSand = sim.inSand;
   sim.inSand = sim.sand.some((s) => insideSand(s, b.x, b.y));
@@ -333,6 +378,7 @@ export function step(sim, dt = PHYS.step) {
   }
   b.x += b.vx * dt;
   b.y += b.vy * dt;
+  if (sim.portals.length && v > 0) usePortals(sim);
 
   const { vx, vy } = b;
   let gateTouch = false;

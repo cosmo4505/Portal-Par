@@ -21,6 +21,11 @@ export const PHYS = {
   wood: { bounce: 0.78, grip: 0.985 },
   rubber: { bounce: 0.96, grip: 1, kick: 90, kickAbove: 40 },
 
+  // Balls entering a ring leave its partner at the same speed.
+  portal: { ring: 24, catchAt: 19 },
+  // Planets pull hardest up close. The pull fades as a ball slows, so it can always come to rest.
+  planet: { pull: 1900, fullAbove: 160 },
+
   // The cup catches slower balls near its rim and faster balls through its centre.
   cup: {
     catchEdge: 260,

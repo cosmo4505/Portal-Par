@@ -20,23 +20,8 @@ function box(c, x, y, w, h, r = 0) {
 
 // ---- painted on the felt --------------------------------------------------
 
-export function paintMarkings(c, level, turn) {
-  // Mown stripes.
-  c.save();
-  c.rotate(-0.5);
-  c.fillStyle = 'rgba(215,255,150,0.13)';
-  for (let x = -600; x < 1300; x += 116) c.fillRect(x, -200, 58, 1400);
-  c.restore();
-
-  // Putting green around the cup.
-  const { x, y } = level.cup;
-  c.fillStyle = 'rgba(196,246,132,0.3)';
-  disc(c, x, y, 74);
-  c.fill();
-  c.strokeStyle = 'rgba(255,253,238,0.6)';
-  c.lineWidth = 3;
-  c.stroke();
-
+/** Tee box with the level number, shared by every world. */
+export function paintTee(c, level, turn) {
   for (const d of level.decor) {
     if (d.type !== 'tee') continue;
     c.save();
@@ -53,6 +38,25 @@ export function paintMarkings(c, level, turn) {
     c.fillText(level.label.split('-')[1], 32, -31);
     c.restore();
   }
+}
+
+export function paintMarkings(c, level, turn) {
+  // Mown stripes.
+  c.save();
+  c.rotate(-0.5);
+  c.fillStyle = 'rgba(215,255,150,0.13)';
+  for (let x = -600; x < 1300; x += 116) c.fillRect(x, -200, 58, 1400);
+  c.restore();
+
+  // Putting green around the cup.
+  const { x, y } = level.cup;
+  c.fillStyle = 'rgba(196,246,132,0.3)';
+  disc(c, x, y, 74);
+  c.fill();
+  c.strokeStyle = 'rgba(255,253,238,0.6)';
+  c.lineWidth = 3;
+  c.stroke();
+  paintTee(c, level, turn);
 }
 
 // ---- standing pieces ------------------------------------------------------
@@ -593,6 +597,6 @@ function cookies(c, d, { shadow, noShadow, light }) {
 
 const PIECES = { tree, windmill, house, pond, train, tower, sandcastle, scorecard, pencil, mug, balls, cookies };
 
-export function paintDecor(c, pieces, kit) {
-  for (const d of pieces) PIECES[d.type]?.(c, d, kit);
+export function paintDecor(c, pieces, kit, extra = {}) {
+  for (const d of pieces) (PIECES[d.type] ?? extra[d.type])?.(c, d, kit);
 }

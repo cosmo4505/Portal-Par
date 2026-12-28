@@ -1,0 +1,287 @@
+{
+  "id": "space-playroom",
+  "name": "Space Playroom",
+  "unlockCrowns": 4,
+  "theme": {
+    "space": true,
+    "felt": "#3a4bb0",
+    "feltDark": "#1f2870",
+    "wood": "#dfe3f3",
+    "woodDark": "#9aa5cf",
+    "table": "#3b2f63",
+    "tableDark": "#150e33",
+    "glow": "rgba(255,190,130,0.2)",
+    "rubber": "#ff6f7f",
+    "gate": "#f0a93c",
+    "sand": "#b9b4d6"
+  },
+  "levels": [
+    {
+      "id": "w2-1",
+      "name": "First Contact",
+      "par": 2,
+      "maxStrokes": 4,
+      "hint": "Roll into the ring and out of its twin",
+      "ball": {"x": 110, "y": 270},
+      "cup": {"x": 850, "y": 270},
+      "outline": [
+        {"corner": 60, "points": [[80, 80], [320, 80], [400, 160], [400, 380], [320, 460], [80, 460], [0, 380], [0, 160]]},
+        {"corner": 60, "points": [[640, 80], [880, 80], [960, 160], [960, 380], [880, 460], [640, 460], [560, 380], [560, 160]]}
+      ],
+      "obstacles": [
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 325, "y": 270, "heading": 0}, "b": {"x": 625, "y": 270, "heading": 0}}
+      ],
+      "decor": [
+        {"type": "tee", "x": 110, "y": 270},
+        {"type": "ufo", "x": 480, "y": 150},
+        {"type": "rocket", "x": 480, "y": 365, "angle": -12, "scale": 0.72},
+        {"type": "star", "x": 480, "y": 30, "r": 14, "angle": 0.2},
+        {"type": "star", "x": 425, "y": 60, "r": 9, "angle": 0.5},
+        {"type": "star", "x": 538, "y": 72, "r": 10, "angle": -0.3},
+        {"type": "star", "x": 470, "y": 500, "r": 13, "angle": 0.4},
+        {"type": "star", "x": 10, "y": 40, "r": 14, "angle": 0.3},
+        {"type": "star", "x": 950, "y": 505, "r": 14, "angle": -0.2},
+        {"type": "moon", "x": 925, "y": 30, "r": 26},
+        {"type": "star", "x": 30, "y": 505, "r": 11, "angle": 0.2},
+        {"type": "block", "x": -100, "y": 200, "angle": -10, "letter": "P", "colour": "#ff6f7f"},
+        {"type": "block", "x": 1050, "y": 300, "angle": 12, "letter": "O", "colour": "#3fb8a5"}
+      ]
+    },
+    {
+      "id": "w2-2",
+      "name": "Right Angle",
+      "par": 2,
+      "maxStrokes": 4,
+      "hint": "The arrows show which way you'll come out",
+      "ball": {"x": 125, "y": 430},
+      "cup": {"x": 540, "y": 150},
+      "outline": [
+        {"corner": 70, "points": [[0, 10], [260, 10], [260, 540], [0, 540]]},
+        {"corner": 70, "points": [[430, 0], [960, 0], [960, 300], [430, 300]]}
+      ],
+      "obstacles": [
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 125, "y": 120, "heading": 270}, "b": {"x": 870, "y": 150, "heading": 180}},
+        {"type": "sand", "x": 650, "y": 208, "w": 120, "h": 64, "radius": 32}
+      ],
+      "decor": [
+        {"type": "tee", "x": 125, "y": 430},
+        {"type": "robot", "x": 620, "y": 440},
+        {"type": "crayon", "x": 765, "y": 470, "angle": -28, "colour": "#ff6f7f"},
+        {"type": "crayon", "x": 800, "y": 420, "angle": -14, "colour": "#3fb8a5"},
+        {"type": "saturn", "x": 910, "y": 440, "r": 34, "colour": "#c58be8"},
+        {"type": "star", "x": 345, "y": 60, "r": 14, "angle": 0.2},
+        {"type": "star", "x": 345, "y": 180, "r": 10, "angle": 0.5},
+        {"type": "moon", "x": 345, "y": 330, "r": 26},
+        {"type": "star", "x": 345, "y": 460, "r": 15, "angle": -0.3},
+        {"type": "star", "x": 480, "y": 480, "r": 12, "angle": 0.4},
+        {"type": "star", "x": 500, "y": 390, "r": 9, "angle": 0.2},
+        {"type": "block", "x": -100, "y": 320, "angle": 9, "letter": "T", "colour": "#5b7be0"},
+        {"type": "block", "x": 1050, "y": 120, "angle": -9, "letter": "A", "colour": "#ff6f7f"}
+      ]
+    },
+    {
+      "id": "w2-3",
+      "name": "Ricochet",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "The way in is blocked, so bank it",
+      "ball": {"x": 95, "y": 270},
+      "cup": {"x": 850, "y": 395},
+      "outline": [
+        {"corner": 50, "points": [[70, 100], [390, 100], [460, 170], [460, 370], [390, 440], [70, 440], [0, 370], [0, 170]]},
+        {"corner": 60, "points": [[700, 70], [870, 70], [960, 160], [960, 410], [870, 500], [700, 500], [610, 410], [610, 160]]}
+      ],
+      "obstacles": [
+        {"type": "wall", "x": 214, "y": 200, "w": 28, "h": 140},
+        {"type": "portal", "colour": "#ff7ac2", "a": {"x": 365, "y": 270, "heading": 0}, "b": {"x": 690, "y": 240, "heading": 0}},
+        {"type": "sand", "x": 660, "y": 370, "w": 90, "h": 64, "radius": 32}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 270},
+        {"type": "saturn", "x": 250, "y": -2, "r": 36, "colour": "#f0a93c"},
+        {"type": "ufo", "x": 535, "y": 120},
+        {"type": "star", "x": 535, "y": 270, "r": 16, "angle": 0.3},
+        {"type": "star", "x": 520, "y": 390, "r": 11, "angle": -0.4},
+        {"type": "rocket", "x": 330, "y": 530, "angle": 82, "scale": 0.6},
+        {"type": "star", "x": 120, "y": 20, "r": 13, "angle": 0.2},
+        {"type": "star", "x": 400, "y": 20, "r": 10, "angle": 0.4},
+        {"type": "star", "x": 100, "y": 520, "r": 14, "angle": 0.2},
+        {"type": "star", "x": 560, "y": 500, "r": 13, "angle": 0.5},
+        {"type": "star", "x": 930, "y": 30, "r": 14, "angle": 0.2},
+        {"type": "block", "x": -100, "y": 230, "angle": -8, "letter": "L", "colour": "#3fb8a5"},
+        {"type": "block", "x": 1050, "y": 380, "angle": 10, "letter": "P", "colour": "#5b7be0"}
+      ]
+    },
+    {
+      "id": "w2-4",
+      "name": "First Orbit",
+      "par": 2,
+      "maxStrokes": 4,
+      "hint": "Planets bend your putt. Aim wide",
+      "ball": {"x": 110, "y": 390},
+      "cup": {"x": 850, "y": 390},
+      "outline": [
+        {"corner": 70, "points": [[90, 60], [870, 60], [960, 190], [960, 440], [870, 520], [640, 520], [560, 475], [400, 475], [320, 520], [90, 520], [0, 440], [0, 190]]}
+      ],
+      "obstacles": [
+        {"type": "planet", "x": 480, "y": 285, "r": 52, "reach": 185, "colour": "#e2699a"}
+      ],
+      "decor": [
+        {"type": "tee", "x": 110, "y": 390},
+        {"type": "crayon", "x": 480, "y": 548, "angle": 4, "colour": "#5b7be0"},
+        {"type": "star", "x": 20, "y": 60, "r": 15, "angle": 0.3},
+        {"type": "star", "x": 940, "y": 60, "r": 15, "angle": -0.3},
+        {"type": "star", "x": 480, "y": -4, "r": 12, "angle": 0.2},
+        {"type": "star", "x": 250, "y": 6, "r": 9, "angle": 0.4},
+        {"type": "star", "x": 710, "y": 6, "r": 9, "angle": -0.4},
+        {"type": "star", "x": 10, "y": 528, "r": 12, "angle": 0.2},
+        {"type": "star", "x": 950, "y": 528, "r": 12, "angle": 0.1},
+        {"type": "saturn", "x": -105, "y": 170, "r": 32, "colour": "#57c9e6"},
+        {"type": "block", "x": 1050, "y": 250, "angle": -12, "letter": "R", "colour": "#ff6f7f"},
+        {"type": "block", "x": -98, "y": 360, "angle": 12, "letter": "P", "colour": "#5b7be0"}
+      ]
+    },
+    {
+      "id": "w2-5",
+      "name": "Island Hop",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Ride the planet's pull around to the cup",
+      "ball": {"x": 95, "y": 270},
+      "cup": {"x": 815, "y": 430},
+      "outline": [
+        {"corner": 70, "points": [[70, 80], [250, 60], [350, 180], [350, 380], [240, 490], [60, 460], [0, 350], [0, 180]]},
+        {"corner": 80, "points": [[570, 0], [850, 0], [960, 120], [960, 430], [860, 540], [610, 540], [520, 440], [520, 90]]}
+      ],
+      "obstacles": [
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 275, "y": 270, "heading": 0}, "b": {"x": 615, "y": 95, "heading": 90}},
+        {"type": "planet", "x": 750, "y": 262, "r": 46, "reach": 165, "colour": "#f0914a"},
+        {"type": "sand", "x": 560, "y": 415, "w": 110, "h": 74, "radius": 37}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 270},
+        {"type": "rocket", "x": 437, "y": 262, "angle": 8, "scale": 0.76},
+        {"type": "star", "x": 414, "y": 118, "r": 15, "angle": 0.3},
+        {"type": "star", "x": 462, "y": 418, "r": 12, "angle": -0.2},
+        {"type": "star", "x": 398, "y": 470, "r": 18, "angle": 0.5},
+        {"type": "star", "x": 350, "y": 28, "r": 11, "angle": 0.1},
+        {"type": "moon", "x": 22, "y": 28, "r": 30},
+        {"type": "star", "x": 14, "y": 520, "r": 13, "angle": 0.4},
+        {"type": "star", "x": 456, "y": 24, "r": 10, "angle": -0.4},
+        {"type": "block", "x": -100, "y": 150, "angle": -12, "letter": "P", "colour": "#ff6f7f"},
+        {"type": "block", "x": -92, "y": 212, "angle": 9, "letter": "A", "colour": "#5b7be0"},
+        {"type": "block", "x": 1048, "y": 330, "angle": 14, "letter": "R", "colour": "#3fb8a5"}
+      ]
+    },
+    {
+      "id": "w2-6",
+      "name": "Pick a Ring",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Two ways out. Only one is easy",
+      "ball": {"x": 100, "y": 270},
+      "cup": {"x": 790, "y": 425},
+      "outline": [
+        {"corner": 60, "points": [[80, 30], [310, 30], [390, 110], [390, 430], [310, 510], [80, 510], [0, 430], [0, 110]]},
+        {"corner": 70, "points": [[500, 0], [960, 0], [960, 210], [500, 210]]},
+        {"corner": 70, "points": [[500, 320], [960, 320], [960, 540], [500, 540]]}
+      ],
+      "obstacles": [
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 290, "y": 130, "heading": 324}, "b": {"x": 580, "y": 105, "heading": 0}},
+        {"type": "portal", "colour": "#ffd257", "a": {"x": 290, "y": 410, "heading": 36}, "b": {"x": 575, "y": 430, "heading": 0}},
+        {"type": "portal", "colour": "#ff7ac2", "a": {"x": 880, "y": 105, "heading": 0}, "b": {"x": 900, "y": 425, "heading": 180}},
+        {"type": "wall", "x": 680, "y": 365, "w": 26, "h": 130},
+        {"type": "sand", "x": 610, "y": 350, "w": 54, "h": 50, "radius": 25}
+      ],
+      "decor": [
+        {"type": "tee", "x": 100, "y": 270},
+        {"type": "star", "x": 445, "y": 40, "r": 13, "angle": 0.3},
+        {"type": "star", "x": 445, "y": 150, "r": 9, "angle": -0.3},
+        {"type": "ufo", "x": 444, "y": 265, "scale": 0.44},
+        {"type": "star", "x": 445, "y": 390, "r": 14, "angle": 0.5},
+        {"type": "star", "x": 445, "y": 500, "r": 10, "angle": 0.2},
+        {"type": "star", "x": 640, "y": 265, "r": 11, "angle": 0.2},
+        {"type": "star", "x": 740, "y": 265, "r": 14, "angle": -0.2},
+        {"type": "star", "x": 850, "y": 265, "r": 10, "angle": 0.5},
+        {"type": "moon", "x": 14, "y": 28, "r": 26},
+        {"type": "star", "x": 20, "y": 520, "r": 14, "angle": 0.1},
+        {"type": "block", "x": -100, "y": 180, "angle": 8, "letter": "T", "colour": "#3fb8a5"},
+        {"type": "block", "x": -94, "y": 242, "angle": -7, "letter": "W", "colour": "#f0a93c"},
+        {"type": "block", "x": 1050, "y": 265, "angle": 11, "letter": "O", "colour": "#ff6f7f"}
+      ]
+    },
+    {
+      "id": "w2-7",
+      "name": "Airlock",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Time both doors",
+      "ball": {"x": 95, "y": 270},
+      "cup": {"x": 875, "y": 270},
+      "outline": [
+        {"corner": 60, "points": [[0, 60], [430, 60], [430, 480], [0, 480]]},
+        {"corner": 60, "points": [[530, 60], [960, 60], [960, 480], [530, 480]]}
+      ],
+      "obstacles": [
+        {"type": "gate", "x": 225, "y": 76, "w": 24, "h": 155, "dx": 0, "dy": 233, "period": 3.4, "hold": 0.1},
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 355, "y": 270, "heading": 0}, "b": {"x": 600, "y": 270, "heading": 0}},
+        {"type": "gate", "x": 725, "y": 76, "w": 24, "h": 155, "dx": 0, "dy": 233, "period": 3.4, "hold": 0.1, "phase": 0.5}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 270},
+        {"type": "crayon", "x": 215, "y": 545, "angle": -5, "colour": "#3fb8a5"},
+        {"type": "rocket", "x": 480, "y": 270, "angle": 0, "scale": 0.5},
+        {"type": "star", "x": 480, "y": 90, "r": 11, "angle": 0.4},
+        {"type": "star", "x": 480, "y": 170, "r": 8, "angle": 0.2},
+        {"type": "star", "x": 480, "y": 390, "r": 9, "angle": 0.3},
+        {"type": "star", "x": 480, "y": 470, "r": 13, "angle": -0.3},
+        {"type": "star", "x": 80, "y": -2, "r": 13, "angle": 0.2},
+        {"type": "star", "x": 215, "y": 4, "r": 10, "angle": 0.2},
+        {"type": "star", "x": 360, "y": -4, "r": 14, "angle": 0.4},
+        {"type": "star", "x": 620, "y": 2, "r": 12, "angle": -0.2},
+        {"type": "star", "x": 880, "y": -2, "r": 14, "angle": 0.2},
+        {"type": "saturn", "x": 745, "y": 552, "r": 22, "colour": "#c58be8"},
+        {"type": "star", "x": 900, "y": 540, "r": 12, "angle": 0.3},
+        {"type": "star", "x": 600, "y": 542, "r": 10, "angle": 0.5},
+        {"type": "block", "x": -100, "y": 300, "angle": 9, "letter": "A", "colour": "#ff6f7f"},
+        {"type": "block", "x": 1050, "y": 180, "angle": -9, "letter": "R", "colour": "#5b7be0"}
+      ]
+    },
+    {
+      "id": "w2-8",
+      "name": "Launchpad",
+      "par": 4,
+      "maxStrokes": 6,
+      "hint": "All systems go",
+      "ball": {"x": 85, "y": 415},
+      "cup": {"x": 845, "y": 455},
+      "outline": [
+        {"corner": 60, "points": [[0, 290], [330, 290], [330, 540], [0, 540]]},
+        {"corner": 60, "points": [[0, 0], [590, 0], [590, 190], [0, 190]]},
+        {"corner": 80, "points": [[690, 0], [960, 0], [960, 540], [690, 540]]}
+      ],
+      "obstacles": [
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 250, "y": 415, "heading": 0}, "b": {"x": 75, "y": 95, "heading": 0}},
+        {"type": "gate", "x": 290, "y": -2, "w": 24, "h": 194, "dx": 0, "dy": -190, "period": 3.4, "hold": 0.24},
+        {"type": "portal", "colour": "#ff7ac2", "a": {"x": 510, "y": 95, "heading": 0}, "b": {"x": 760, "y": 90, "heading": 90}},
+        {"type": "planet", "x": 878, "y": 265, "r": 38, "reach": 150, "colour": "#57b6e6"},
+        {"type": "sand", "x": 715, "y": 430, "w": 70, "h": 70, "radius": 35}
+      ],
+      "decor": [
+        {"type": "tee", "x": 85, "y": 415},
+        {"type": "pad", "x": 510, "y": 392},
+        {"type": "rocket", "x": 510, "y": 372, "angle": 0, "scale": 1.12},
+        {"type": "star", "x": 400, "y": 262, "r": 12, "angle": 0.3},
+        {"type": "star", "x": 395, "y": 480, "r": 15, "angle": -0.2},
+        {"type": "star", "x": 630, "y": 262, "r": 10, "angle": 0.4},
+        {"type": "star", "x": 632, "y": 500, "r": 13, "angle": 0.2},
+        {"type": "star", "x": 640, "y": 60, "r": 11, "angle": 0.2},
+        {"type": "star", "x": 640, "y": 150, "r": 8, "angle": 0.2},
+        {"type": "star", "x": 400, "y": 360, "r": 8, "angle": 0.2},
+        {"type": "saturn", "x": -105, "y": 240, "r": 32, "colour": "#f0a93c"},
+        {"type": "block", "x": 1050, "y": 150, "angle": -8, "letter": "G", "colour": "#3fb8a5"},
+        {"type": "block", "x": 1046, "y": 212, "angle": 10, "letter": "O", "colour": "#ff6f7f"}
+      ]
+    }
+  ]
+}

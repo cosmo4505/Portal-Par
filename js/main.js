@@ -8,7 +8,7 @@ import { createGame } from './game.js';
 import { platform } from './platform.js';
 
 async function boot() {
-  const levels = flattenLevels(await loadWorlds());
+  const levels = flattenLevels(await loadWorlds()).filter((l) => DEV || !l.world.draft);
   const canvas = document.getElementById('game');
   const store = createStore();
   const game = createGame({

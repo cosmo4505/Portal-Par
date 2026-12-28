@@ -24,6 +24,7 @@ Then open http://localhost:5180. It needs a server because levels load as JSON; 
 | `js/physics.js` | The simulation, with no drawing or DOM. Also used by the aim preview and the solver |
 | `js/game.js` | Rules and flow: strokes, win, fail, revive |
 | `js/render.js`, `js/effects.js` | Drawing; trail, squash, particles |
+| `js/scenery-space.js` | World 2's look: portals, planets, rocket, glow stars |
 | `js/scenery.js` | Trees, windmill, table props and felt markings |
 | `js/audio.js` | Synthesised sound |
 | `js/input.js`, `js/ui.js`, `js/storage.js` | Pointer input; HTML interface; saved progress |
@@ -35,6 +36,8 @@ Then open http://localhost:5180. It needs a server because levels load as JSON; 
 The felt is 960 x 540 units. `x`/`y` is the top-left corner for `wall`, `sand` and `gate`. A `bumper` runs from `x1,y1` to `x2,y2`. A `gate` slides by `dx,dy` and back every `period` seconds, resting at each end for `hold` (a fraction of the period).
 
 `outline` gives a course its own shape: clockwise `points`, with every corner rounded by `corner`. Without it the course is the full rectangle. `decor` places scenery from `js/scenery.js` (trees, houses, ponds, windmill, table props) and is never solid, so keep it off the parts of the felt the ball can reach.
+
+`outline` can also be a list of separate islands. A `portal` has two ends, `a` and `b`, each with a `heading` in degrees; a ball going in along one heading comes out along the other. A `planet` is solid with radius `r` and bends moving balls within `reach`. A world's `unlockCrowns` is how many crowns the world before it must have. A world marked `"draft": true` only appears in the dev menu.
 
 After changing a level or the physics, check that every level can still be crowned (macOS only, nothing to install):
 

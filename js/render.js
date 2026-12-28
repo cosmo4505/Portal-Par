@@ -1,7 +1,8 @@
 // Canvas drawing, on two stacked canvases. The board never changes during a level,
 // so it is painted once; each frame redraws only the few things that move.
 import { AIM, BOARD, PHYS } from './config.js';
-import { buildOutline } from './physics.js';
+import { buildOutline, courseIslands } from './physics.js';
+import { paintSpaceMarkings, drawPortals, drawPlanetPull, SPACE_PIECES } from './scenery-space.js';
 import { paintDecor, paintMarkings, drawMovingDecor } from './scenery.js';
 
 const LIGHT = { x: -0.62, y: -0.78 }; // direction towards the lamp, in screen space
@@ -147,8 +148,10 @@ export function createRenderer(canvas, stage) {
 
   function outlinePath(c) {
     c.beginPath();
-    for (const p of outline) c.lineTo(p.x, p.y);
-    c.closePath();
+    for (const island of outline) {
+      island.forEach((p, i) => (i ? c.lineTo(p.x, p.y) : c.moveTo(p.x, p.y)));
+      c.closePath();
+    }
   }
 
   function bumperPath(c, o) {
@@ -187,13 +190,13 @@ export function createRenderer(canvas, stage) {
       c.beginPath();
       c.rect(0, y, sw, 118);
       c.clip();
-      grain(c, 0, y, Math.max(sw, 119), 118, t.table, '#1d0e06', 40 + i);
+      grain(c, 0, y, Math.max(sw, 119), 118, t.table, t.tableDark ?? '#1d0e06', 40 + i);
       c.fillStyle = 'rgba(15,6,2,0.5)';
       c.fillRect(0, y, sw, 1.5);
       c.restore();
     }
     const glow = c.createRadialGradient(sw * 0.42, sh * 0.35, 0, sw / 2, sh / 2, Math.hypot(sw, sh) * 0.6);
-    glow.addColorStop(0, 'rgba(255,196,120,0.17)');
+    glow.addColorStop(0, t.glow ?? 'rgba(255,196,120,0.17)');
     glow.addColorStop(1, 'rgba(10,3,0,0.42)');
     c.fillStyle = glow;
     c.fillRect(0, 0, sw, sh);
@@ -217,7 +220,7 @@ export function createRenderer(canvas, stage) {
     felt.addColorStop(1, t.feltDark);
     c.fillStyle = felt;
     c.fillRect(0, 0, W, H);
-    if (level.decor) paintMarkings(c, level, -view.angle);
+    (t.space ? paintSpaceMarkings : paintMarkings)(c, level, -view.angle);
     c.fillStyle = noisePattern(c);
     c.fillRect(0, 0, W, H);
 
@@ -243,7 +246,7 @@ export function createRenderer(canvas, stage) {
       roundedRect(c, o.x, o.y, o.w, o.h, r);
       c.fill('evenodd');
       c.restore();
-      c.strokeStyle = 'rgba(28,84,46,0.6)';
+      c.strokeStyle = t.space ? 'rgba(12,14,48,0.6)' : 'rgba(28,84,46,0.6)';
       c.lineWidth = 2.5;
       c.beginPath();
       roundedRect(c, o.x, o.y, o.w, o.h, r);
@@ -352,17 +355,11 @@ export function createRenderer(canvas, stage) {
     paintRim(c);
   }
 
-  /** The wooden rim: one mitred plank per side, cut to the outline's shape. */
-  function paintRim(target) {
-    const t = level.world.theme;
-    const raw = level.outline ? level.outline.points.map(([x, y]) => ({ x, y })) : outline;
-    const fillet = (level.outline?.corner ?? 0) * 0.6;
+  /** One mitred plank per side of an island. */
+  function rimPlanks(c, { points, corner = 0 }, t) {
+    const raw = points.map(([x, y]) => ({ x, y }));
+    const fillet = corner * 0.6;
     const n = raw.length;
-    const layer = document.createElement('canvas');
-    layer.width = board.width;
-    layer.height = board.height;
-    const c = layer.getContext('2d');
-    useBoard(c);
     // Mitre direction at every corner; the points run clockwise.
     const mitre = raw.map((p, i) => {
       const a = raw[(i + n - 1) % n];
@@ -398,6 +395,17 @@ export function createRenderer(canvas, stage) {
       c.stroke();
       c.restore();
     });
+  }
+
+  /** The wooden rim: planks cut down to a band around the outline. */
+  function paintRim(target) {
+    const t = level.world.theme;
+    const layer = document.createElement('canvas');
+    layer.width = board.width;
+    layer.height = board.height;
+    const c = layer.getContext('2d');
+    useBoard(c);
+    courseIslands(level).forEach((island) => rimPlanks(c, island, t));
     // Keep only the band around the outline.
     c.lineJoin = 'round';
     c.globalCompositeOperation = 'destination-in';
@@ -447,8 +455,9 @@ export function createRenderer(canvas, stage) {
     paintWood(c);
     // Props beside the board would sit under the controls on phones.
     const beside = !view.angle && window.innerHeight > 500;
-    const pieces = level.decor?.filter((d) => beside || (d.x > -F && d.x < W + F));
-    if (pieces) paintDecor(c, pieces, decorKit());
+    const pieces = level.decor.filter((d) => beside || (d.x > -F && d.x < W + F));
+    const planets = level.obstacles.filter((o) => o.type === 'planet');
+    paintDecor(c, [...pieces, ...planets], decorKit(), SPACE_PIECES);
   }
 
   // ---- moving things ------------------------------------------------------
@@ -608,9 +617,9 @@ export function createRenderer(canvas, stage) {
     aim.preview.forEach((d, i) => {
       if (Math.hypot(d.x - x, d.y - y) < PHYS.ballR + 6) return;
       const fade = 1 - i / aim.preview.length;
-      ctx.fillStyle = `rgba(255,253,242,${0.3 + fade * 0.65})`;
+      ctx.fillStyle = `rgba(255,253,242,${0.45 + fade * 0.5})`;
       ctx.beginPath();
-      ctx.arc(d.x, d.y, 1.8 + fade * 2, 0, 7);
+      ctx.arc(d.x, d.y, 2.3 + fade * 1.5, 0, 7);
       ctx.fill();
     });
     // Power ring: fills both ways from the club side towards the target.
@@ -744,9 +753,11 @@ export function createRenderer(canvas, stage) {
       ctx.restore();
     }
 
+    drawPlanetPull(ctx, sim.planets, clock);
+    drawPortals(ctx, sim.portals, clock, decorKit());
     drawTrail(fx);
     drawGates(sim);
-    if (level.decor) drawMovingDecor(ctx, level, sim.gates[0]?.clock ?? clock, decorKit());
+    drawMovingDecor(ctx, level, sim.gates[0]?.clock ?? clock, decorKit());
     if (aim) drawAim(sim, aim);
     if (!sinking) drawBall(ball.x, ball.y, sim.overCup ? 1.1 : 1, fx.ballShape(ball), fx);
     if (cancelling) drawCancel(ball);

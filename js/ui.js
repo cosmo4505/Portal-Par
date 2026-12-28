@@ -29,8 +29,8 @@ export function createUI(levels, store, actions) {
     $('hint').textContent = level.hint ?? '';
     $('par').innerHTML = `Par ${level.par} · <b>Crown in ${level.par - RULES.crownMargin}</b>`;
     select.value = index;
-    strip.replaceChildren(...levels.map((l, i) => {
-      if (l.world !== level.world) return '';
+    const buttons = levels.map((l, i) => {
+      if (l.world !== level.world) return null;
       const b = document.createElement('button');
       const crown = store.hasCrown(l.id);
       b.textContent = l.label.split('-')[1];
@@ -39,7 +39,24 @@ export function createUI(levels, store, actions) {
       b.setAttribute('aria-label', `Level ${l.label}${crown ? ', crown earned' : b.disabled ? ', locked' : ''}`);
       b.onclick = () => { b.blur(); actions.goTo(i); };
       return b;
-    }));
+    });
+    strip.replaceChildren(...buttons.filter(Boolean), ...nearbyWorlds(level.world));
+  }
+
+  /** Buttons to the worlds either side. A locked one shows its crown count. */
+  function nearbyWorlds(current) {
+    const at = actions.worlds.indexOf(current);
+    return [actions.worlds[at - 1], actions.worlds[at + 1]].filter(Boolean).map((world) => {
+      const { number, need, have, open } = actions.worldStatus(world);
+      const b = document.createElement('button');
+      b.className = open ? 'world' : 'world locked';
+      b.innerHTML = open
+        ? `World ${number}`
+        : `<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z"/></svg>World ${number}<b>${have}/${need}</b><svg class="gold" viewBox="0 0 48 36"><path d="M4 32 2 8l12 9L24 2l10 15 12-9-2 24z"/></svg>`;
+      b.setAttribute('aria-label', open ? `Go to World ${number}, ${world.name}` : `World ${number}, ${world.name}, locked: ${have} of ${need} crowns`);
+      b.onclick = () => { b.blur(); actions.visitWorld(world); };
+      return b;
+    });
   }
 
   function showStrokes(strokes, max, extra) {

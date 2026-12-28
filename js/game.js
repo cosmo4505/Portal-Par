@@ -22,9 +22,18 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
   let timer = 0;
   let playing = false;
 
-  const isUnlocked = (i) => i === 0 || store.isCleared(levels[i].id) || store.isCleared(levels[i - 1].id);
+  const worlds = [...new Set(levels.map((l) => l.world))];
+  /** A world opens once enough crowns were earned in the one before it. */
+  function worldStatus(world) {
+    const before = worlds[worlds.indexOf(world) - 1];
+    const need = before ? world.unlockCrowns ?? 0 : 0;
+    const have = levels.filter((l) => l.world === before && store.hasCrown(l.id)).length;
+    return { number: worlds.indexOf(world) + 1, need, have, open: have >= need };
+  }
+  const startsWorld = (i) => levels[i - 1]?.world !== levels[i].world;
+  const isUnlocked = (i) => worldStatus(levels[i].world).open && (startsWorld(i) || store.isCleared(levels[i].id) || store.isCleared(levels[i - 1].id));
   const ui = makeUI({
-    reset, goTo, isUnlocked, toggleMute,
+    reset, goTo, isUnlocked, toggleMute, visitWorld, worlds, worldStatus,
     resetProgress() { store.resetProgress(); goTo(0); },
   });
   const input = createInput(canvas, { onPress: audio.unlock, onRelease: release });
@@ -41,6 +50,24 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     level = levels[i];
     renderer.setLevel(level);
     reset();
+  }
+
+  /** Opens a world at its first unfinished level, or explains what it needs. */
+  function visitWorld(world) {
+    if (state === 'ad') return;
+    const { number, need, have, open } = worldStatus(world);
+    if (open) {
+      const own = levels.filter((l) => l.world === world);
+      goTo(levels.indexOf(own.find((l) => !store.isCleared(l.id)) ?? own[0]));
+      return;
+    }
+    if (state !== 'ready') return; // never cover a shot in progress
+    input.cancel();
+    ui.showCard({
+      title: `World ${number}: ${world.name}`,
+      text: `Earn ${ui.plural(need - have, 'more crown')} in World ${number - 1} to open it. Beat par on a level to win its crown.`,
+      buttons: [{ label: 'Keep playing', primary: true, action: ui.hideCard }],
+    });
   }
 
   function reset() {
@@ -103,6 +130,11 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     for (let i = 0; i < 480 && left > 0 && isMoving(ghost) && !ghost.sunk; i++) {
       const { x, y } = ghost.ball;
       step(ghost);
+      if (ghost.events.splice(0).some((e) => e.type === 'portal')) { // show where it comes out
+        left = Math.max(left, 200);
+        sinceDot = 0;
+        continue;
+      }
       const moved = Math.hypot(ghost.ball.x - x, ghost.ball.y - y);
       left -= moved;
       sinceDot += moved;
@@ -119,6 +151,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     for (const e of sim.events.splice(0)) {
       if (e.type === 'bounce') { fx.bounce(e); audio.play(e.material, e.speed); }
       else if (e.type === 'lip') audio.play('lip');
+      else if (e.type === 'portal') { audio.play('portal'); fx.warp(e); }
       else if (e.type === 'sand') { audio.play('sand', e.speed); fx.sand(e.x, e.y, e.speed, 12); }
       else if (e.type === 'sink') win(e);
     }
@@ -130,35 +163,44 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     input.cancel();
     sinking = { x: e.x, y: e.y, vx: e.vx, vy: e.vy, age: 0 };
     const crown = strokes <= level.par - RULES.crownMargin;
+    const upcoming = worlds[worlds.indexOf(level.world) + 1];
+    const wasOpen = upcoming && worldStatus(upcoming).open;
     store.record(level.id, strokes, crown);
+    const opened = upcoming && !wasOpen && worldStatus(upcoming).open;
     ui.showLevel(level, index);
     audio.play('sink');
     if (crown) setTimeout(() => audio.play('crown'), 520);
     fx.sink(sim.cup.x, sim.cup.y, crown);
     setPlaying(false);
-    timer = setTimeout(() => showWin(crown), 1000);
+    timer = setTimeout(() => showWin(crown, upcoming, opened), 1000);
   }
 
-  function showWin(crown) {
-    const last = index === levels.length - 1;
+  function showWin(crown, upcoming, opened) {
+    const course = levels.filter((l) => l.world === level.world);
+    const last = level === course.at(-1);
     const under = level.par - strokes;
     const title = strokes === 1 ? 'Hole in one!'
       : under > 0 ? `${under} under par!` : under === 0 ? 'Made par' : 'In the cup';
     let text = `${ui.plural(strokes, 'stroke')}, par ${level.par}.`;
+    const status = upcoming && worldStatus(upcoming);
+    const visit = { label: `Go to World ${status?.number}`, action: () => next(() => visitWorld(upcoming)) };
     if (last) {
-      const crowns = levels.filter((l) => store.hasCrown(l.id)).length;
-      text += ` World 1 finished with ${crowns} of ${levels.length} crowns.`;
+      const crowns = course.filter((l) => store.hasCrown(l.id)).length;
+      text += ` ${level.world.name} finished with ${crowns} of ${course.length} crowns.`;
+      if (status && !status.open) text += ` ${ui.plural(status.need - status.have, 'more crown')} to open World ${status.number}.`;
     } else if (!crown) text += ` Sink it in ${level.par - RULES.crownMargin} for the crown.`;
-    ui.showCard({
-      title, text, crown,
-      buttons: [
-        { label: last ? 'Back to level 1' : 'Next level', primary: true, action: () => next(last ? 0 : index + 1) },
-        { label: 'Play again', action: reset },
-      ],
-    });
+    if (opened) text += ` World ${status.number} is open: ${upcoming.name}!`;
+
+    const buttons = [{ label: 'Play again', action: reset }];
+    if (!last) buttons.unshift({ label: 'Next level', action: () => next(() => goTo(index + 1)) });
+    else buttons.unshift({ label: 'Back to level 1', action: () => next(() => goTo(levels.indexOf(course[0]))) });
+    if (opened || (last && status?.open)) buttons.unshift(visit);
+    buttons[0].primary = true;
+    ui.showCard({ title, text, crown, buttons });
   }
 
-  async function next(i) {
+  /** Leaves the result card, with room for an ad, then moves on. */
+  async function next(go) {
     if (state === 'ad') return;
     state = 'ad';
     ui.hideCard();
@@ -166,7 +208,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     try { await platform.commercialBreak(); } catch (err) { console.warn(err); }
     audio.setPaused(false);
     state = 'ready';
-    goTo(i);
+    go();
   }
 
   function fail() {
@@ -200,7 +242,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
       backlog -= PHYS.step;
       const { x, y } = sim.ball;
       step(sim);
-      fx.roll(sim.ball.x - x, sim.ball.y - y);
+      if (!sim.events.some((e) => e.type === 'portal')) fx.roll(sim.ball.x - x, sim.ball.y - y);
       if (sim.events.length) handleEvents();
       if (sim.sunk) return;
     }
@@ -244,7 +286,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
   document.addEventListener('visibilitychange', () => { if (state !== 'ad') audio.setPaused(document.hidden); });
 
   ui.showMuted(audio.muted);
-  const firstOpen = levels.findIndex((l) => !store.isCleared(l.id));
+  const firstOpen = levels.findIndex((l, i) => isUnlocked(i) && !store.isCleared(l.id));
   goTo(Math.max(0, firstOpen));
 
   return {

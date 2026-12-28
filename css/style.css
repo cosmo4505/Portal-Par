@@ -55,6 +55,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 #levels button.crown { background: var(--gold); color: var(--ink); }
 #levels button.current { box-shadow: 0 0 0 2.500px var(--cream); }
 #levels button:disabled { opacity: .45; cursor: default; }
+#levels button.world { width: auto; padding: 0 12px; margin-left: 5px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; background: var(--cream); color: var(--ink); }
+#levels button.world.locked { background: #0004; color: var(--cream); }
+.world svg { width: 15px; fill: none; stroke: currentColor; stroke-width: 2.500; stroke-linejoin: round; }
+.world svg.gold { fill: var(--gold); stroke: none; }
+.world b { color: var(--gold); }
 #dev { grid-area: dev; justify-self: end; font-size: 13px; font-weight: 600; pointer-events: auto; }
 #dev select { height: 34px; margin-left: 4px; padding: 0 6px; max-width: 190px; border: 0; border-radius: 8px; background: #0005; }
 #dev option { color: #000; }
@@ -76,6 +81,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
   #score { display: flex; justify-content: space-between; align-items: center; }
   #par { margin: 0; }
   #levels, #dev { justify-self: center; }
+  #levels { flex-wrap: wrap; justify-content: center; }
   #levels button { width: 38px; height: 38px; }
   #dev select { height: 28px; }
 }
@@ -90,6 +96,7 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
   #par { white-space: normal; }
   #levels { flex-wrap: wrap; justify-content: flex-end; align-self: start; }
   #levels button { width: 50px; height: 36px; }
+  #levels button.world { width: 105px; padding: 0 4px; gap: 4px; margin: 0; font-size: 12px; }
   #dev select { width: 80px; }
   .panel { padding: 16px 20px; }
   #card-actions { grid-auto-flow: column; grid-auto-columns: 1fr; }
