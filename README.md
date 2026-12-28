@@ -1,0 +1,46 @@
+# Portal Par
+
+A 2D top-down tabletop mini-golf game for the browser. Plain HTML, CSS and ES modules: no build step, no dependencies, relative paths only.
+
+## Run it
+
+```bash
+python3 -m http.server 5180
+```
+
+Then open http://localhost:5180. It needs a server because levels load as JSON; opening `index.html` directly will not work.
+
+## Controls
+
+- Drag back anywhere and release to putt.
+- Cancel with right-click, Esc, a second finger, or by dragging back to the ring where you started.
+- `R` restarts the level, `M` mutes.
+
+## Where things are
+
+| File | Job |
+| --- | --- |
+| `js/config.js` | Every number that affects feel: power, friction, bounce, cup, crown rule |
+| `js/physics.js` | The simulation, with no drawing or DOM. Also used by the aim preview and the solver |
+| `js/game.js` | Rules and flow: strokes, win, fail, revive |
+| `js/render.js`, `js/effects.js` | Drawing; trail, squash, particles |
+| `js/audio.js` | Synthesised sound |
+| `js/input.js`, `js/ui.js`, `js/storage.js` | Pointer input; HTML interface; saved progress |
+| `js/platform.js` | Portal SDK stubs. Wire Poki in here, including the rewarded ad |
+| `levels/*.json` | One file per world, listed in `levels/worlds.json` |
+
+## Levels
+
+The felt is 960 x 540 units. `x`/`y` is the top-left corner for `wall`, `sand` and `gate`. A `bumper` runs from `x1,y1` to `x2,y2`. A `gate` slides by `dx,dy` and back every `period` seconds, resting at each end for `hold` (a fraction of the period).
+
+After changing a level or the physics, check that every level can still be crowned (macOS only, nothing to install):
+
+```bash
+./tools/solve.sh
+```
+
+## Release
+
+- Vercel serves the repository root as it is.
+- The dev level selector shows by default. Add `?dev=0` to hide it, and turn `DEV` off in `js/config.js` before a portal release.
+- Zip for a portal: `zip -r portal-par.zip index.html icon.svg css js levels`

@@ -1,0 +1,46 @@
+// Every tunable number lives here so game feel can be adjusted in one place.
+// Distances are board units (the felt is BOARD.w x BOARD.h), speeds are units/second.
+
+export const DEV = !/[?&]dev=0\b/.test(globalThis.location?.search ?? '');
+
+export const BOARD = { w: 960, h: 540, frame: 34 };
+
+export const PHYS = {
+  step: 1 / 240,
+  ballR: 11,
+  cupR: 18,
+
+  maxShot: 1400,
+  minShot: 90,
+  maxSpeed: 1700,
+
+  // Deceleration = flat + drag * speed. The flat part gives a crisp stop.
+  felt: { flat: 110, drag: 0.9 },
+  sand: { flat: 620, drag: 3.2 },
+
+  wood: { bounce: 0.78, grip: 0.985 },
+  rubber: { bounce: 0.96, grip: 1, kick: 90, kickAbove: 40 },
+
+  // The cup catches slower balls near its rim and faster balls through its centre.
+  cup: {
+    catchEdge: 260,
+    catchCentre: 640,
+    rimPull: 8000, // bends balls that are too fast: the lip-out
+    rimDrag: 6,
+    slopeReach: 8, // gentle funnel just outside the rim, for slow balls only
+    slopePull: 280,
+    slopeBelow: 220,
+  },
+};
+
+export const AIM = {
+  cancelAt: 0.07, // pull shorter than this fraction of a full pull cancels
+  swingTime: 0.07, // seconds between release and club contact
+  previewBase: 110,
+  previewPower: 260,
+};
+
+export const RULES = {
+  crownMargin: 1, // strokes under par needed for the gold crown
+  revivesPerAttempt: 1,
+};

@@ -1,0 +1,118 @@
+// Short-lived visuals: trail, squash, particles, shake, and the rolling surface
+// of the ball. Reads simulation state and never changes it.
+import { PHYS } from './config.js';
+
+const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+const CONFETTI = ['#f4b93a', '#d8503f', '#fff6e0', '#2f6ea8', '#8fd19e'];
+
+export function createEffects() {
+  // Evenly spread points on a sphere, drawn as dimples so the ball visibly rolls.
+  const dimples = Array.from({ length: 26 }, (_, i) => {
+    const z = 1 - (2 * (i + 0.5)) / 26;
+    const r = Math.sqrt(1 - z * z);
+    return { x: Math.cos(i * 2.39996) * r, y: Math.sin(i * 2.39996) * r, z };
+  });
+
+  const fx = {
+    trail: [],
+    particles: [],
+    dimples,
+    shakeX: 0,
+    shakeY: 0,
+    clear() { fx.trail.length = 0; fx.particles.length = 0; squash = null; shake = 0; },
+    bounce, sand, sink, roll, update, ballShape,
+  };
+  let squash = null;
+  let shake = 0;
+  let clock = 0;
+
+  function spray(x, y, count, make) {
+    for (let i = 0; i < count; i++) {
+      const p = { x, y, age: 0, spin: 0, angle: Math.random() * 6.28, drag: 4, ...make(i) };
+      fx.particles.push(p);
+    }
+  }
+
+  function bounce(e) {
+    const strength = Math.min(1, e.speed / 900);
+    squash = { nx: e.nx, ny: e.ny, amount: (e.material === 'rubber' ? 0.2 : 0.12) + strength * 0.26, age: 0 };
+    if (!calm) shake = Math.max(shake, strength * strength * 5);
+    if (e.speed < 260) return;
+    const colour = e.material === 'rubber' ? '#f2a093' : '#f0d3a2';
+    spray(e.x, e.y, 3 + Math.round(strength * 5), () => {
+      const a = Math.atan2(e.ny, e.nx) + (Math.random() - 0.5) * 2;
+      const v = 60 + Math.random() * 170 * strength;
+      return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.3, size: 2.4, colour };
+    });
+  }
+  function sand(x, y, speed, count) {
+    spray(x, y, count, () => {
+      const a = Math.random() * 6.28;
+      const v = Math.random() * Math.min(120, speed * 0.25);
+      return { vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.4, size: 2.3, colour: '#f7e4b6' };
+    });
+  }
+  function sink(x, y, crown) {
+    spray(x, y, calm ? 8 : crown ? 60 : 30, (i) => {
+      const a = Math.random() * 6.28;
+      const v = 80 + Math.random() * 320;
+      return {
+        vx: Math.cos(a) * v, vy: Math.sin(a) * v, life: 0.8 + Math.random() * 0.6, size: 5, drag: 3,
+        spin: (Math.random() - 0.5) * 16, confetti: true,
+        colour: crown && i % 2 ? '#f4b93a' : CONFETTI[i % CONFETTI.length],
+      };
+    });
+  }
+
+  /** Rotates the dimples about the axis the ball rolls around. */
+  function roll(dx, dy) {
+    const dist = Math.hypot(dx, dy);
+    if (!dist) return;
+    const ux = dx / dist;
+    const uy = dy / dist;
+    const c = Math.cos(dist / PHYS.ballR);
+    const s = Math.sin(dist / PHYS.ballR);
+    for (const p of dimples) {
+      const along = p.x * ux + p.y * uy;
+      const next = along * c + p.z * s;
+      p.z = p.z * c - along * s;
+      p.x += ux * (next - along);
+      p.y += uy * (next - along);
+    }
+  }
+
+  function update(dt, ball, rolling) {
+    clock += dt;
+    const speed = Math.hypot(ball.vx, ball.vy);
+    if (rolling) fx.trail.push({ x: ball.x, y: ball.y, t: clock, heat: Math.max(0, Math.min(1, (speed - 380) / 600)) });
+    while (fx.trail.length && clock - fx.trail[0].t > 0.2) fx.trail.shift();
+    fx.trailNow = clock;
+
+    if (squash && (squash.age += dt) > 0.32) squash = null;
+    shake *= Math.exp(-14 * dt);
+    fx.shakeX = Math.sin(clock * 90) * shake;
+    fx.shakeY = Math.cos(clock * 77) * shake;
+
+    fx.particles = fx.particles.filter((p) => (p.age += dt) < p.life);
+    for (const p of fx.particles) {
+      const keep = Math.exp(-p.drag * dt);
+      p.vx *= keep;
+      p.vy *= keep;
+      p.x += p.vx * dt;
+      p.y += p.vy * dt;
+      p.angle += p.spin * dt;
+    }
+  }
+
+  /** Axis and scale for drawing the ball: squashed on impact, stretched at speed. */
+  function ballShape(ball) {
+    if (squash) {
+      const k = squash.amount * Math.exp(-11 * squash.age) * Math.cos(squash.age * 34);
+      return { angle: Math.atan2(squash.ny, squash.nx), along: 1 - k, across: 1 + k * 0.7 };
+    }
+    const k = Math.min(1, Math.hypot(ball.vx, ball.vy) / 1400) * 0.2;
+    return { angle: Math.atan2(ball.vy, ball.vx), along: 1 + k, across: 1 - k * 0.6 };
+  }
+
+  return fx;
+}

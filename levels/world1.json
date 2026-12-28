@@ -1,0 +1,96 @@
+{
+  "id": "classic-tabletop",
+  "name": "Classic Tabletop",
+  "theme": {
+    "felt": "#38aa5a", "feltDark": "#238244",
+    "wood": "#d9a566", "woodDark": "#a8703a",
+    "table": "#4a2d1c",
+    "rubber": "#d8503f", "gate": "#2f6ea8", "sand": "#ecd29a"
+  },
+  "levels": [
+    {
+      "id": "w1-1", "name": "First Putt", "par": 2, "maxStrokes": 4,
+      "hint": "Drag back anywhere, then let go to putt",
+      "ball": { "x": 170, "y": 270 }, "cup": { "x": 770, "y": 270 },
+      "obstacles": [
+        { "type": "wall", "x": 280, "y": 140, "w": 380, "h": 28 },
+        { "type": "wall", "x": 280, "y": 372, "w": 380, "h": 28 }
+      ]
+    },
+    {
+      "id": "w1-2", "name": "Off the Rail", "par": 2, "maxStrokes": 4,
+      "hint": "Bank it off the wooden rail",
+      "ball": { "x": 170, "y": 210 }, "cup": { "x": 790, "y": 210 },
+      "obstacles": [
+        { "type": "wall", "x": 466, "y": 0, "w": 28, "h": 380 }
+      ]
+    },
+    {
+      "id": "w1-3", "name": "Rubber Corners", "par": 3, "maxStrokes": 5,
+      "hint": "Red rubber keeps your speed up",
+      "ball": { "x": 150, "y": 420 }, "cup": { "x": 200, "y": 125 },
+      "obstacles": [
+        { "type": "wall", "x": 0, "y": 256, "w": 700, "h": 28 },
+        { "type": "bumper", "x1": 790, "y1": 530, "x2": 950, "y2": 370 },
+        { "type": "bumper", "x1": 790, "y1": 10, "x2": 950, "y2": 170 }
+      ]
+    },
+    {
+      "id": "w1-4", "name": "Sand Bar", "par": 2, "maxStrokes": 4,
+      "hint": "Sand eats speed. Go around it",
+      "ball": { "x": 140, "y": 270 }, "cup": { "x": 820, "y": 270 },
+      "obstacles": [
+        { "type": "sand", "x": 350, "y": 125, "w": 260, "h": 290, "radius": 90 },
+        { "type": "wall", "x": 700, "y": 200, "w": 28, "h": 140 }
+      ]
+    },
+    {
+      "id": "w1-5", "name": "Mind the Gate", "par": 2, "maxStrokes": 4,
+      "hint": "Watch the blue gate and time your putt",
+      "ball": { "x": 150, "y": 270 }, "cup": { "x": 800, "y": 270 },
+      "obstacles": [
+        { "type": "wall", "x": 466, "y": 0, "w": 32, "h": 200 },
+        { "type": "wall", "x": 466, "y": 340, "w": 32, "h": 200 },
+        { "type": "gate", "x": 470, "y": 196, "w": 24, "h": 148, "dx": 0, "dy": 146, "period": 3.2, "hold": 0.24 }
+      ]
+    },
+    {
+      "id": "w1-6", "name": "Switchback", "par": 3, "maxStrokes": 5,
+      "ball": { "x": 130, "y": 120 }, "cup": { "x": 840, "y": 420 },
+      "obstacles": [
+        { "type": "wall", "x": 290, "y": 0, "w": 28, "h": 340 },
+        { "type": "wall", "x": 620, "y": 200, "w": 28, "h": 340 },
+        { "type": "bumper", "x1": 10, "y1": 400, "x2": 140, "y2": 530 },
+        { "type": "bumper", "x1": 420, "y1": 330, "x2": 520, "y2": 230 },
+        { "type": "bumper", "x1": 820, "y1": 10, "x2": 950, "y2": 140 }
+      ]
+    },
+    {
+      "id": "w1-7", "name": "Shuffleboard", "par": 3, "maxStrokes": 5,
+      "ball": { "x": 110, "y": 270 }, "cup": { "x": 860, "y": 270 },
+      "obstacles": [
+        { "type": "gate", "x": 270, "y": 40, "w": 32, "h": 170, "dx": 0, "dy": 290, "period": 3.6, "hold": 0.06 },
+        { "type": "gate", "x": 464, "y": 40, "w": 32, "h": 170, "dx": 0, "dy": 290, "period": 3.6, "hold": 0.06, "phase": 0.5 },
+        { "type": "gate", "x": 658, "y": 40, "w": 32, "h": 170, "dx": 0, "dy": 290, "period": 3.6, "hold": 0.06 },
+        { "type": "sand", "x": 740, "y": 40, "w": 170, "h": 110, "radius": 55 },
+        { "type": "sand", "x": 740, "y": 390, "w": 170, "h": 110, "radius": 55 }
+      ]
+    },
+    {
+      "id": "w1-8", "name": "The Grand Tabletop", "par": 4, "maxStrokes": 6,
+      "ball": { "x": 110, "y": 450 }, "cup": { "x": 850, "y": 440 },
+      "obstacles": [
+        { "type": "wall", "x": 220, "y": 190, "w": 28, "h": 350 },
+        { "type": "bumper", "x1": 10, "y1": 130, "x2": 130, "y2": 10 },
+        { "type": "sand", "x": 300, "y": 20, "w": 170, "h": 120, "radius": 60 },
+        { "type": "wall", "x": 520, "y": 0, "w": 28, "h": 200 },
+        { "type": "wall", "x": 520, "y": 340, "w": 28, "h": 200 },
+        { "type": "gate", "x": 522, "y": 196, "w": 24, "h": 148, "dx": 0, "dy": 146, "period": 3.4, "hold": 0.24 },
+        { "type": "wall", "x": 690, "y": 310, "w": 270, "h": 28 },
+        { "type": "bumper", "x1": 562, "y1": 470, "x2": 618, "y2": 526 },
+        { "type": "bumper", "x1": 640, "y1": 130, "x2": 740, "y2": 30 },
+        { "type": "sand", "x": 660, "y": 380, "w": 90, "h": 120, "radius": 45 }
+      ]
+    }
+  ]
+}

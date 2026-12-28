@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+  <meta name="theme-color" content="#3a2316">
+  <meta name="description" content="Tabletop mini golf. Pull back, putt, and beat par.">
+  <title>Portal Par</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./css/style.css">
+</head>
+<body>
+  <canvas id="game" aria-label="Mini golf table. Drag back and release to putt."></canvas>
+
+  <div id="hud">
+    <header id="title">
+      <span id="level-label"></span>
+      <h1 id="level-name"></h1>
+    </header>
+    <div id="score">
+      <div id="balls" role="img"></div>
+      <p id="par"></p>
+    </div>
+    <div id="tools">
+      <button id="retry" class="round" aria-label="Restart level (R)" title="Restart (R)">
+        <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.2h4.2"/></svg>
+      </button>
+      <button id="mute" class="round" title="Sound (M)">
+        <svg viewBox="0 0 24 24"><path d="M4 9.5v5h3.5L12 18.500V5.500L7.500 9.500z"/><path class="on" d="M15.500 9a4.200 4.200 0 0 1 0 6M18 6.500a7.800 7.800 0 0 1 0 11"/><path class="off" d="M16 9.500l5 5M21 9.500l-5 5"/></svg>
+      </button>
+    </div>
+    <div id="stage"></div>
+    <p id="hint"></p>
+    <nav id="levels" aria-label="Levels"></nav>
+    <label id="dev" hidden>Dev <select id="dev-level" aria-label="Jump to level"></select></label>
+  </div>
+
+  <div id="card" hidden role="dialog" aria-modal="true" aria-labelledby="card-title">
+    <div class="panel">
+      <svg id="card-crown" viewBox="0 0 48 36" aria-hidden="true"><path d="M4 30 2 8l12 9L24 2l10 15 12-9-2 22z"/></svg>
+      <h2 id="card-title"></h2>
+      <p id="card-text"></p>
+      <div id="card-actions"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./js/main.js"></script>
+</body>
+</html>
