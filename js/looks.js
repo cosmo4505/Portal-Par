@@ -72,17 +72,18 @@ const BALLS = {
 };
 
 const SPRITE = 64;
-let sprite = null;
+
+function createSprite() {
+  const canvas = document.createElement('canvas');
+  canvas.width = canvas.height = SPRITE;
+  const c = canvas.getContext('2d');
+  return { canvas, c, image: c.createImageData(SPRITE, SPRITE), pose: '' };
+}
+let tableSprite = null;
 
 /** Shades a patterned ball pixel by pixel, so the pattern truly rolls. */
-function ballSprite(look, axes, light) {
+function ballSprite(sprite, look, axes, light) {
   const { at, shine } = BALLS[look];
-  if (!sprite) {
-    const canvas = document.createElement('canvas');
-    canvas.width = canvas.height = SPRITE;
-    const c = canvas.getContext('2d');
-    sprite = { canvas, c, image: c.createImageData(SPRITE, SPRITE) };
-  }
   const pose = [look, light.x, ...axes.flatMap((a) => [a.x, a.y, a.z])].join();
   if (sprite.pose === pose) return sprite.canvas; // not rolling
   sprite.pose = pose;
@@ -116,9 +117,10 @@ function ballSprite(look, axes, light) {
 }
 
 /** Draws a ball centred on the origin. `surface` is { dimples, axes } from the effects. */
-export function paintBall(c, look, r, light, surface) {
+export function paintBall(c, look, r, light, surface, sprite = null) {
   if (BALLS[look]) {
-    c.drawImage(ballSprite(look, surface.axes, light), -r, -r, r * 2, r * 2);
+    sprite ??= tableSprite ??= createSprite();
+    c.drawImage(ballSprite(sprite, look, surface.axes, light), -r, -r, r * 2, r * 2);
     return;
   }
   const body = c.createRadialGradient(light.x * r * 0.4, light.y * r * 0.4, r * 0.1, 0, 0, r);
@@ -262,8 +264,16 @@ const POSE = {
   axes: [{ x: 0.82, y: 0.35, z: 0.45 }, { x: -0.55, y: 0.66, z: 0.51 }, { x: -0.12, y: -0.67, z: 0.73 }],
 };
 
-/** A square canvas showing one item, `size` CSS pixels wide. */
-export function thumbnail(kind, look, size = 64) {
+const thumbnails = new Map();
+
+/** A square canvas showing one item, `size` CSS pixels wide. Drawn once, then reused. */
+export function thumbnail(kind, look, size) {
+  const key = `${kind}:${look}:${size}`;
+  if (!thumbnails.has(key)) thumbnails.set(key, drawThumbnail(kind, look, size));
+  return thumbnails.get(key);
+}
+
+function drawThumbnail(kind, look, size) {
   const canvas = document.createElement('canvas');
   const scale = Math.min(3, window.devicePixelRatio || 1) * (size / 64);
   canvas.width = canvas.height = Math.round(64 * scale);
@@ -292,7 +302,8 @@ export function thumbnail(kind, look, size = 64) {
     c.arc(0, 0, 21, 0, TAU);
     c.fill();
     kit.noShadow(c);
-    paintBall(c, look, 22, LAMP, POSE);
+    // Its own sprite: phones may copy it late, after a shared one had moved on to the next ball.
+    paintBall(c, look, 22, LAMP, POSE, createSprite());
   } else if (kind === 'trail') {
     const { life, drops } = TRAILS[look];
     const points = Array.from({ length: 24 }, (_, i) => {
