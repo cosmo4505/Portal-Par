@@ -283,6 +283,24 @@ function isPinned(sim) {
   return false;
 }
 
+/** Sends a trapped ball across the gate's path: the way it is already rolling, else the nearer side. */
+function squeezeOut(sim, gate) {
+  const b = sim.ball;
+  const { x, y, w, h, dx, dy } = gate.solid.source;
+  const len = Math.hypot(dx, dy) || 1;
+  const sx = -dy / len;
+  const sy = dx / len;
+  const along = b.vx * sx + b.vy * sy;
+  const offset = (b.x - gate.ox - x - w / 2) * sx + (b.y - gate.oy - y - h / 2) * sy;
+  const side = Math.sign(Math.abs(along) > 20 ? along : offset) || 1;
+  const speed = Math.max(Math.abs(along), PHYS.squeeze);
+  if (Math.abs(along) < PHYS.squeeze / 2) {
+    sim.events.push({ type: 'bounce', material: 'wood', speed, nx: sx * side, ny: sy * side, x: b.x, y: b.y });
+  }
+  b.vx = sx * side * speed;
+  b.vy = sy * side * speed;
+}
+
 function cupForces(sim, dt) {
   const b = sim.ball;
   const c = PHYS.cup;
@@ -381,15 +399,16 @@ export function step(sim, dt = PHYS.step) {
   if (sim.portals.length && v > 0) usePortals(sim);
 
   const { vx, vy } = b;
-  let gateTouch = false;
-  for (const g of sim.gates) if (!collideSolid(sim, g.solid, g.ox, g.oy, g.vx, g.vy)) gateTouch = true;
+  let presser = null;
+  for (const g of sim.gates) if (!collideSolid(sim, g.solid, g.ox, g.oy, g.vx, g.vy)) presser = g;
   collideStatic(sim);
 
-  // A gate that would crush the ball against something waits instead, and the
-  // ball keeps its own speed so it can settle rather than rattle in the gap.
-  if (gateTouch && isPinned(sim)) {
+  // A gate that would crush the ball against something waits for a moment while
+  // the ball is squeezed out sideways, so gates never stay stuck on a resting ball.
+  if (presser && isPinned(sim)) {
     b.vx = vx;
     b.vy = vy;
+    squeezeOut(sim, presser);
     sim.gates.forEach((g, i) => Object.assign(g, undo[i], { vx: 0, vy: 0 }));
     for (const g of sim.gates) collideSolid(sim, g.solid, g.ox, g.oy, 0, 0);
     sim.clearance = 0;

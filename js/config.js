@@ -21,6 +21,8 @@ export const PHYS = {
   wood: { bounce: 0.78, grip: 0.985 },
   rubber: { bounce: 0.96, grip: 1, kick: 90, kickAbove: 40 },
 
+  squeeze: 150, // speed of a ball popping out from under a closing gate
+
   // Balls entering a ring leave its partner at the same speed.
   portal: { ring: 24, catchAt: 19 },
   // Planets pull hardest up close. The pull fades as a ball slows, so it can always come to rest.
