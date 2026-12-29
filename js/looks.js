@@ -25,6 +25,8 @@ const PANELS = [RED, WHITE, YELLOW, WHITE, BLUE, WHITE];
 const [FELT, SEAM] = ['#d9f04a', '#fffff4'].map(hex);
 const [DOUGH, BAKED, CHOC] = ['#efc488', '#d99a55', '#57301b'].map(hex);
 const [MINT, PINK, LILAC, CREAM] = ['#8df0e0', '#ff9ccb', '#c3a2ff', '#fff3d2'].map(hex);
+const [BRASS, COPPER, STEEL, SLOT] = ['#e0a544', '#c9703a', '#9db3c6', '#5a3a22'].map(hex);
+const ICE = ['#e9fbff', '#a9e4ff', '#d7c8ff', '#8fd0f5', '#ffffff', '#ffd3ee'].map(hex);
 const [GOLD, PALE] = ['#f5b82a', '#ffe38a'].map(hex);
 
 /** Evenly spread points on a unit sphere. */
@@ -34,6 +36,7 @@ const spread = (n) => Array.from({ length: n }, (_, i) => {
   return [Math.cos(i * 2.39996) * r, Math.sin(i * 2.39996) * r, z];
 });
 const CHIPS = spread(17);
+const FACETS = spread(30);
 
 /** Colour of each ball at a point (x, y, z) on its surface, plus how shiny it is. */
 const BALLS = {
@@ -59,6 +62,35 @@ const BALLS = {
       if ((x - 0.75) ** 2 + (y - 0.35) ** 2 + (z - 0.45) ** 2 * 2.5 < 0.09) return CREAM;
       const band = Math.sin(z * 7 + Math.sin(Math.atan2(y, x) * 3) * 0.45);
       return band > 0 ? mix(PINK, CREAM, band * 0.6) : mix(LILAC, MINT, -band);
+    },
+  },
+  // Riveted brass plates with a steel cog at each end.
+  clockwork: {
+    shine: 0.6,
+    at(x, y, z) {
+      const around = Math.atan2(y, x) / TAU + 0.5;
+      const end = Math.abs(z);
+      if (end > 0.97) return SLOT;
+      if (end > (Math.floor(around * 16) % 2 ? 0.78 : 0.68)) return STEEL;
+      const plate = around * 4;
+      const seam = Math.abs(plate - Math.round(plate)) * Math.sqrt(1 - z * z);
+      if (seam < 0.032 || end < 0.03) return SLOT;
+      const rivet = (Math.abs(plate % 1 - 0.5) - 0.3) ** 2 * 2.5 + (end - 0.3) ** 2;
+      return rivet < 0.009 ? STEEL : Math.floor(plate) % 2 === (z > 0 ? 1 : 0) ? BRASS : COPPER;
+    },
+  },
+  // Flat facets: each point takes the colour of the nearest one.
+  crystal: {
+    shine: 0.9,
+    at(x, y, z) {
+      let best = -1;
+      let second = -1;
+      let facet = 0;
+      FACETS.forEach(([a, b, c], i) => {
+        const near = x * a + y * b + z * c;
+        if (near > best) { second = best; best = near; facet = i; } else if (near > second) second = near;
+      });
+      return best - second < 0.018 ? ICE[4] : mix(ICE[facet % 6], ICE[3], (facet % 5) * 0.2);
     },
   },
   gold: {
@@ -162,6 +194,10 @@ export const TRAILS = {
     life: 0.5, from: 40, full: 380, alpha: 0.85, bands: [['110,90,255', '90,210,255', '240,255,255']],
     drops: { every: 15, life: 0.6, size: 1.9, spread: 9, colours: ['#ffffff', '#bdf3ff', '#ffe9a0'] },
   },
+  sparks: {
+    life: 0.22, from: 40, full: 380, alpha: 0.8, bands: [['255,90,20', '255,240,190']],
+    drops: { every: 6, life: 0.5, size: 1.8, spread: 11, colours: ['#fff6c8', '#ffd257', '#ff9a2e', '#ff5a1f'] },
+  },
 };
 
 /** Tapered ribbon through `points` ({ x, y, t, heat }), so overlapping pieces never show as beads. */
@@ -237,6 +273,31 @@ export function paintClub(c, look, { shadow, noShadow }) {
     c.fillRect(-13.500, -20, 1.500, 40);
     c.fillStyle = 'rgba(255,255,255,0.55)';
     c.fillRect(-4, -17, 2, 34);
+    return;
+  }
+  if (look === 'wrench') {
+    c.lineCap = 'round';
+    stroke(c, '#aab4c1', 12, -16, 10, -50, 140);
+    noShadow(c);
+    stroke(c, '#e3e9f0', 3, -18, 10, -52, 138);
+    shadow(c, 5, 0.45, 6);
+    // Open jaws, with a flat face to putt with.
+    const steel = c.createLinearGradient(-34, -10, 0, 10);
+    steel.addColorStop(0, '#8b95a3');
+    steel.addColorStop(1, '#f2f6fa');
+    c.fillStyle = steel;
+    c.beginPath();
+    c.moveTo(0, -20);
+    c.lineTo(0, 20);
+    c.lineTo(-20, 22);
+    c.quadraticCurveTo(-36, 16, -33, -2);
+    c.lineTo(-32, -20);
+    c.lineTo(-21, -21);
+    c.lineTo(-20, -5);
+    c.lineTo(-11, -5);
+    c.lineTo(-11, -20);
+    c.fill();
+    noShadow(c);
     return;
   }
   const { shaft, grip, head, mark } = PUTTERS[look];

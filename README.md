@@ -26,6 +26,7 @@ Then open http://localhost:5180. It needs a server because levels load as JSON; 
 | `js/render.js`, `js/effects.js` | Drawing; trail, squash, particles |
 | `js/rewards.js`, `js/looks.js` | What crowns earn; how each ball, trail and putter is drawn |
 | `js/scenery-space.js` | World 2's look: portals, planets, rocket, glow stars |
+| `js/scenery-workshop.js` | World 3's look: cutting mat, ruler rims, belts, buttons, tools |
 | `js/scenery.js` | Trees, windmill, table props and felt markings |
 | `js/audio.js` | Synthesised sound |
 | `js/input.js`, `js/ui.js`, `js/storage.js` | Pointer input; HTML interface; saved progress |
@@ -38,7 +39,7 @@ The felt is 960 x 540 units. `x`/`y` is the top-left corner for `wall`, `sand` a
 
 `outline` gives a course its own shape: clockwise `points`, with every corner rounded by `corner`. Without it the course is the full rectangle. `decor` places scenery from `js/scenery.js` (trees, houses, ponds, windmill, table props) and is never solid, so keep it off the parts of the felt the ball can reach.
 
-`outline` can also be a list of separate islands. A `portal` has two ends, `a` and `b`, each with a `heading` in degrees; a ball going in along one heading comes out along the other. A `planet` is solid with radius `r` and bends moving balls within `reach`. A world's `unlockCrowns` is how many crowns the world before it must have. A world marked `"draft": true` only appears in the dev menu.
+`outline` can also be a list of separate islands. A `portal` has two ends, `a` and `b`, each with a `heading` in degrees; a ball going in along one heading comes out along the other. A `planet` is solid with radius `r` and bends moving balls within `reach`. A `belt` covers a rectangle and carries the ball along `heading` at `speed`; never let one push into a dead end, or the ball cannot come to rest. A `button` opens every `door` whose `name` matches its `opens`, until the level restarts; `wire` is the painted line between them. A world's `unlockCrowns` is how many crowns the world before it must have. A world marked `"draft": true` only appears in the dev menu.
 
 After changing a level or the physics, check that every level can still be crowned (macOS only, nothing to install):
 

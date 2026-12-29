@@ -4,6 +4,7 @@ import { AIM, BOARD, PHYS } from './config.js';
 import { paintBall, paintClub, paintTrail, roundedRect } from './looks.js';
 import { buildOutline, courseIslands } from './physics.js';
 import { paintSpaceMarkings, drawPortals, drawPlanetPull, SPACE_PIECES } from './scenery-space.js';
+import { paintWorkshopMarkings, paintRulerTicks, paintDoor, drawBelts, drawButtons, WORKSHOP_PIECES } from './scenery-workshop.js';
 import { paintDecor, paintMarkings, drawMovingDecor } from './scenery.js';
 
 const LIGHT = { x: -0.62, y: -0.78 }; // direction towards the lamp, in screen space
@@ -212,7 +213,7 @@ export function createRenderer(canvas, stage) {
     felt.addColorStop(1, t.feltDark);
     c.fillStyle = felt;
     c.fillRect(0, 0, W, H);
-    (t.space ? paintSpaceMarkings : paintMarkings)(c, level, -view.angle);
+    (t.space ? paintSpaceMarkings : t.workshop ? paintWorkshopMarkings : paintMarkings)(c, level, -view.angle);
     c.fillStyle = noisePattern(c);
     c.fillRect(0, 0, W, H);
 
@@ -238,7 +239,7 @@ export function createRenderer(canvas, stage) {
       roundedRect(c, o.x, o.y, o.w, o.h, r);
       c.fill('evenodd');
       c.restore();
-      c.strokeStyle = t.space ? 'rgba(12,14,48,0.6)' : 'rgba(28,84,46,0.6)';
+      c.strokeStyle = t.space || t.workshop ? 'rgba(12,14,48,0.6)' : 'rgba(28,84,46,0.6)';
       c.lineWidth = 2.5;
       c.beginPath();
       roundedRect(c, o.x, o.y, o.w, o.h, r);
@@ -407,6 +408,7 @@ export function createRenderer(canvas, stage) {
     c.globalCompositeOperation = 'destination-out';
     c.fill();
     c.globalCompositeOperation = 'source-atop';
+    if (t.workshop) paintRulerTicks(c, outline);
     // Rounded outer and inner edges, lit from the lamp.
     const l = unturn(LIGHT.x, LIGHT.y);
     for (const [shift, colour] of [[-2.5, 'rgba(60,28,8,0.5)'], [2.5, 'rgba(255,248,228,0.7)']]) {
@@ -449,7 +451,7 @@ export function createRenderer(canvas, stage) {
     const beside = !view.angle && window.innerHeight > 500;
     const pieces = level.decor.filter((d) => beside || (d.x > -F && d.x < W + F));
     const planets = level.obstacles.filter((o) => o.type === 'planet');
-    paintDecor(c, [...pieces, ...planets], decorKit(), SPACE_PIECES);
+    paintDecor(c, [...pieces, ...planets], decorKit(), { ...SPACE_PIECES, ...WORKSHOP_PIECES });
   }
 
   // ---- moving things ------------------------------------------------------
@@ -481,10 +483,11 @@ export function createRenderer(canvas, stage) {
         noShadow(ctx);
         ctx.save();
         ctx.clip();
+        if (o.type === 'door') paintDoor(ctx, x, y, w, h, o.colour);
         ctx.fillStyle = 'rgba(255,246,224,0.9)';
         const vertical = h > w;
         const long = vertical ? h : w;
-        for (const at of [0.12, 0.88]) {
+        for (const at of o.type === 'door' ? [] : [0.12, 0.88]) {
           if (vertical) ctx.fillRect(x, y + long * at - 5, w, 10); else ctx.fillRect(x + long * at - 5, y, 10, h);
         }
         ctx.restore();
@@ -676,6 +679,14 @@ export function createRenderer(canvas, stage) {
       ctx.restore();
     }
 
+    if (sim.belts.length) { // belts may run on under the rim
+      ctx.save();
+      outlinePath(ctx);
+      ctx.clip();
+      drawBelts(ctx, sim.belts, clock);
+      ctx.restore();
+    }
+    drawButtons(ctx, sim, clock, decorKit());
     drawPlanetPull(ctx, sim.planets, clock);
     drawPortals(ctx, sim.portals, clock, decorKit());
     paintTrail(ctx, looks.trail, fx.trail, fx.trailNow);

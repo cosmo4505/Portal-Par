@@ -159,6 +159,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
       if (e.type === 'bounce') { fx.bounce(e); audio.play(e.material, e.speed); }
       else if (e.type === 'lip') audio.play('lip');
       else if (e.type === 'portal') { audio.play('portal'); fx.warp(e); }
+      else if (e.type === 'press') { audio.play('press'); fx.press(e); }
       else if (e.type === 'sand') { audio.play('sand', e.speed); fx.sand(e.x, e.y, e.speed, 12); }
       else if (e.type === 'sink') win(e);
     }

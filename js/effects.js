@@ -29,7 +29,7 @@ export function createEffects() {
     shakeX: 0,
     shakeY: 0,
     clear() { fx.trail.length = 0; fx.particles.length = 0; squash = null; shake = 0; },
-    bounce, sand, sink, warp, roll, update, ballShape,
+    bounce, sand, sink, warp, press, roll, update, ballShape,
   };
   let squash = null;
   let shake = 0;
@@ -73,9 +73,16 @@ export function createEffects() {
     });
   }
 
+  function press({ x, y, colour }) { burst([{ x, y }], colour); }
+
   function warp({ from, to, colour }) {
     fx.trail.length = 0; // otherwise the trail would streak across the table
-    for (const { x, y } of [from, to]) {
+    burst([from, to], colour);
+  }
+
+  /** A ring of sparks flying out from each spot. */
+  function burst(spots, colour) {
+    for (const { x, y } of spots) {
       spray(x, y, 14, (i) => {
         const a = (i / 14) * 6.28;
         return { x: x + Math.cos(a) * 20, y: y + Math.sin(a) * 20, vx: Math.cos(a) * 150, vy: Math.sin(a) * 150, life: 0.45, size: 2.6, colour };

@@ -72,15 +72,19 @@ export function buildSolids(level) {
       });
     } else if (o.type === 'planet') {
       solids.push({ points: [{ x: o.x, y: o.y }], round: o.r, material: 'wood', source: o });
-    } else if (o.type === 'gate') {
+    } else if (o.type === 'gate' || o.type === 'door') {
       solids.push({ points: rectPoints(o), round: 0, material: 'wood', source: o, gate: true });
     }
   }
   return solids;
 }
 
-/** Gate travel from 0 to 1 and back, resting at each end for `hold` of the period. */
+/**
+ * Gate travel from 0 to 1 and back, resting at each end for `hold` of the period.
+ * A door travels once and stays open; its clock only starts when its button is pressed.
+ */
 export function gateTravel(gate, clock) {
+  if (gate.type === 'door') return smooth(Math.min(1, clock / PHYS.doorTime));
   const hold = gate.hold ?? 0.2;
   const move = 0.5 - hold;
   let u = (clock / gate.period + (gate.phase ?? 0)) % 1;
@@ -99,17 +103,21 @@ export function createSim(level) {
     outline: buildOutline(level),
     sand: level.obstacles.filter((o) => o.type === 'sand'),
     planets: level.obstacles.filter((o) => o.type === 'planet'),
+    belts: level.obstacles.filter((o) => o.type === 'belt'),
+    buttons: level.obstacles.filter((o) => o.type === 'button'),
     portals: level.obstacles.filter((o) => o.type === 'portal'),
     leaving: null, // the ring the ball just came out of, ignored until it rolls clear
     gates: solids.filter((s) => s.gate).map((solid) => {
       const k = gateTravel(solid.source, 0);
-      return { solid, clock: 0, ox: solid.source.dx * k, oy: solid.source.dy * k, vx: 0, vy: 0 };
+      return { solid, open: solid.source.type === 'gate', clock: 0, ox: solid.source.dx * k, oy: solid.source.dy * k, vx: 0, vy: 0 };
     }),
     ball: { x: level.ball.x, y: level.ball.y, vx: 0, vy: 0 },
     cup: level.cup,
     checkedX: 0,
     checkedY: 0,
     clearance: 0,
+    trapped: 0, // steps in a row a gate has been held up by the ball
+    wayOut: 1,
     inSand: false,
     overCup: false,
     sunk: false,
@@ -255,7 +263,7 @@ function collideStatic(sim) {
 
 function moveGate(gate, dt) {
   const src = gate.solid.source;
-  gate.clock += dt;
+  if (gate.open) gate.clock += dt;
   const k = gateTravel(src, gate.clock);
   const ox = src.dx * k;
   const oy = src.dy * k;
@@ -283,7 +291,7 @@ function isPinned(sim) {
   return false;
 }
 
-/** Sends a trapped ball across the gate's path: the way it is already rolling, else the nearer side. */
+/** Sends a trapped ball across the gate's path: the side it is already on, or else the way it is rolling. */
 function squeezeOut(sim, gate) {
   const b = sim.ball;
   const { x, y, w, h, dx, dy } = gate.solid.source;
@@ -292,14 +300,48 @@ function squeezeOut(sim, gate) {
   const sy = dx / len;
   const along = b.vx * sx + b.vy * sy;
   const offset = (b.x - gate.ox - x - w / 2) * sx + (b.y - gate.oy - y - h / 2) * sy;
-  const side = Math.sign(Math.abs(along) > 20 ? along : offset) || 1;
+  const outside = Math.abs(offset) > (Math.abs(sx) * w + Math.abs(sy) * h) / 2;
+  // Blocked that way for a while (a corner or slope): try the other, turn about.
+  const flip = Math.floor(sim.trapped / 60) % 2 ? -1 : 1;
+  if (!sim.trapped) sim.wayOut = Math.sign(!outside && Math.abs(along) > 20 ? along : offset) || 1;
+  const side = sim.wayOut * flip;
+  sim.trapped++;
   const speed = Math.max(Math.abs(along), PHYS.squeeze);
-  if (Math.abs(along) < PHYS.squeeze / 2) {
+  if (sim.trapped === 1 && Math.abs(along) < PHYS.squeeze / 2) {
     sim.events.push({ type: 'bounce', material: 'wood', speed, nx: sx * side, ny: sy * side, x: b.x, y: b.y });
   }
   b.vx = sx * side * speed;
   b.vy = sy * side * speed;
 }
+
+/** The belt under the ball, if any. */
+const beltAt = (sim, x, y) => sim.belts.find((o) => x > o.x && x < o.x + o.w && y > o.y && y < o.y + o.h);
+
+/** On a belt, friction pulls the ball towards the belt's own speed instead of towards rest. */
+function rideBelt(b, belt, dt) {
+  const a = (belt.heading * TAU) / 360;
+  const sx = Math.cos(a) * belt.speed;
+  const sy = Math.sin(a) * belt.speed;
+  const rx = b.vx - sx;
+  const ry = b.vy - sy;
+  const slip = Math.hypot(rx, ry);
+  const keep = slip && Math.max(0, slip - (PHYS.belt.flat + PHYS.belt.drag * slip) * dt) / slip;
+  b.vx = sx + rx * keep;
+  b.vy = sy + ry * keep;
+}
+
+/** Rolling over a button opens every door that shares its `opens` name, for good. */
+function pressButtons(sim) {
+  const { x, y } = sim.ball;
+  for (const button of sim.buttons) {
+    if (Math.hypot(x - button.x, y - button.y) > PHYS.buttonR) continue;
+    const shut = sim.gates.filter((g) => !g.open && g.solid.source.name === button.opens);
+    if (!shut.length) continue;
+    for (const g of shut) g.open = true;
+    sim.events.push({ type: 'press', x: button.x, y: button.y, colour: button.colour });
+  }
+}
+export const isPressed = (sim, button) => sim.gates.some((g) => g.open && g.solid.source.name === button.opens);
 
 function cupForces(sim, dt) {
   const b = sim.ball;
@@ -387,7 +429,11 @@ export function step(sim, dt = PHYS.step) {
   sim.inSand = sim.sand.some((s) => insideSand(s, b.x, b.y));
   let v = Math.hypot(b.vx, b.vy);
   if (sim.inSand && !wasInSand && v > 60) sim.events.push({ type: 'sand', speed: v, x: b.x, y: b.y });
-  if (v > 0) {
+  const belt = sim.belts.length ? beltAt(sim, b.x, b.y) : null;
+  if (belt) {
+    rideBelt(b, belt, dt);
+    v = Math.hypot(b.vx, b.vy);
+  } else if (v > 0) {
     const f = sim.inSand ? PHYS.sand : PHYS.felt;
     const next = Math.min(PHYS.maxSpeed, Math.max(0, v - (f.flat + f.drag * v) * dt));
     b.vx *= next / v;
@@ -413,7 +459,8 @@ export function step(sim, dt = PHYS.step) {
     for (const g of sim.gates) collideSolid(sim, g.solid, g.ox, g.oy, 0, 0);
     sim.clearance = 0;
     collideStatic(sim);
-  }
+  } else sim.trapped = 0;
+  if (sim.buttons.length) pressButtons(sim);
 }
 
 /** Advances gates only: used for the short wait while the club swings. */

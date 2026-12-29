@@ -23,6 +23,11 @@ export const PHYS = {
 
   squeeze: 150, // speed of a ball popping out from under a closing gate
 
+  // Belts carry the ball at their own speed; these set how firmly they grip it.
+  belt: { flat: 260, drag: 1.2 },
+  buttonR: 24, // how close the ball's centre must pass to press a button
+  doorTime: 0.6,
+
   // Balls entering a ring leave its partner at the same speed.
   portal: { ring: 24, catchAt: 19 },
   // Planets pull hardest up close. The pull fades as a ball slows, so it can always come to rest.

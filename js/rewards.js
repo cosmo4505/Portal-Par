@@ -12,14 +12,18 @@ export const REWARDS = [
   { crowns: 13, items: ['trail:rainbow'] },
   { world: 2, items: ['ball:planet', 'trail:comet'] },
   { crowns: 16, items: ['ball:gold', 'putter:gold'] },
+  { crowns: 20, items: ['putter:wrench'] },
+  { world: 3, items: ['ball:clockwork', 'trail:sparks'] },
+  { crowns: 24, items: ['ball:crystal'] },
 ];
 
 export const NAMES = {
   'ball:classic': 'Classic', 'ball:beach': 'Beach Ball', 'ball:cookie': 'Cookie',
   'ball:tennis': 'Tennis Ball', 'ball:planet': 'Planet', 'ball:gold': 'Gold Ball',
+  'ball:clockwork': 'Clockwork', 'ball:crystal': 'Crystal',
   'trail:chalk': 'Chalk', 'trail:sunbeam': 'Sunbeam', 'trail:crumbs': 'Crumbs',
-  'trail:rainbow': 'Rainbow', 'trail:comet': 'Comet',
-  'putter:steel': 'Steel', 'putter:pencil': 'Pencil', 'putter:gold': 'Gold Putter',
+  'trail:rainbow': 'Rainbow', 'trail:comet': 'Comet', 'trail:sparks': 'Sparks',
+  'putter:steel': 'Steel', 'putter:pencil': 'Pencil', 'putter:gold': 'Gold Putter', 'putter:wrench': 'Wrench',
 };
 
 const DEFAULTS = { ball: 'classic', trail: 'chalk', putter: 'steel' };

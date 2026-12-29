@@ -88,6 +88,11 @@ export function createAudio(startMuted) {
       tone(1150, 520, 0.24, 0.16, { delay: 0.11 });
       hiss(2400, 0.24, 0.12, { q: 3 });
     },
+    press() {
+      hiss(1500, 0.03, 0.3);
+      tone(240, 150, 0.07, 0.3);
+      [659, 988].forEach((f, i) => tone(f, f, 0.22, 0.15, { type: 'triangle', delay: 0.06 + i * 0.09 }));
+    },
     sink() {
       [0, 0.07, 0.125, 0.165].forEach((delay, i) => tone(520 - i * 45, 330 - i * 30, 0.07, 0.4 - i * 0.07, { delay }));
       [523, 659, 784, 1047].forEach((f, i) => tone(f, f, 0.32, 0.16, { type: 'triangle', delay: 0.24 + i * 0.075 }));

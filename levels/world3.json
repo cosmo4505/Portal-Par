@@ -1,0 +1,275 @@
+{
+  "id": "toy-workshop",
+  "name": "Toy Workshop",
+  "unlockCrowns": 5,
+  "theme": {
+    "workshop": true,
+    "felt": "#2b8790",
+    "feltDark": "#134a55",
+    "wood": "#f0bd4e",
+    "woodDark": "#a06a18",
+    "table": "#4b535e",
+    "tableDark": "#12161c",
+    "glow": "rgba(255,190,100,0.3)",
+    "rubber": "#f2603c",
+    "gate": "#f2603c",
+    "sand": "#d9b27c"
+  },
+  "levels": [
+    {
+      "id": "w3-1",
+      "name": "Moving Along",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Belts carry the ball. Hop on",
+      "ball": {"x": 110, "y": 430},
+      "cup": {"x": 850, "y": 420},
+      "outline": [
+        {"corner": 56, "points": [[0, 0], [960, 0], [960, 540], [700, 540], [700, 240], [260, 240], [260, 540], [0, 540]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 150, "y": 50, "w": 560, "h": 130, "heading": 0, "speed": 200},
+        {"type": "sand", "x": 720, "y": 300, "w": 70, "h": 64, "radius": 32}
+      ],
+      "decor": [
+        {"type": "tee", "x": 110, "y": 430},
+        {"type": "toycar", "x": 480, "y": 372, "scale": 1.15, "angle": -12, "colour": "#3d8fe0"},
+        {"type": "gears", "x": 372, "y": 480},
+        {"type": "nut", "x": 590, "y": 482, "r": 17, "angle": 10},
+        {"type": "screw", "x": 560, "y": 310, "angle": 20, "scale": 0.8},
+        {"type": "spring", "x": 400, "y": 310, "angle": -14, "scale": 0.8},
+        {"type": "paint", "x": -108, "y": 170, "r": 44, "colour": "#3d8fe0"},
+        {"type": "brush", "x": -106, "y": 300, "angle": 70, "colour": "#3d8fe0"},
+        {"type": "wrench", "x": 1066, "y": 280, "angle": 82}
+      ]
+    },
+    {
+      "id": "w3-2",
+      "name": "Crosswind",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Aim into the push",
+      "ball": {"x": 95, "y": 270},
+      "cup": {"x": 865, "y": 270},
+      "outline": [
+        {"corner": 70, "points": [[0, 90], [150, 90], [210, 0], [750, 0], [810, 90], [960, 90], [960, 450], [810, 450], [750, 540], [210, 540], [150, 450], [0, 450]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 250, "y": 0, "w": 110, "h": 430, "heading": 90, "speed": 200},
+        {"type": "belt", "x": 600, "y": 110, "w": 110, "h": 430, "heading": 270, "speed": 200},
+        {"type": "wall", "x": 467, "y": 190, "w": 26, "h": 160}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 270},
+        {"type": "nut", "x": 60, "y": 18, "r": 19, "angle": 12},
+        {"type": "screw", "x": 100, "y": 24, "angle": 30, "scale": 0.6},
+        {"type": "spring", "x": 62, "y": 520, "angle": -10, "scale": 0.9},
+        {"type": "nut", "x": 900, "y": 20, "r": 16, "angle": 20, "colour": "#b9c0ca"},
+        {"type": "nut", "x": 860, "y": 14, "r": 11},
+        {"type": "screw", "x": 866, "y": 520, "angle": -12, "scale": 0.9},
+        {"type": "paint", "x": -108, "y": 190, "r": 40, "colour": "#ffd257"},
+        {"type": "paint", "x": -100, "y": 300, "r": 30, "colour": "#e8503f"},
+        {"type": "toycar", "x": 1064, "y": 280, "angle": 80, "colour": "#58b368"}
+      ]
+    },
+    {
+      "id": "w3-3",
+      "name": "Press Here",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "The button opens the door",
+      "ball": {"x": 95, "y": 270},
+      "cup": {"x": 860, "y": 270},
+      "outline": [
+        {"corner": 50, "points": [[0, 60], [520, 60], [580, 200], [640, 200], [700, 60], [960, 60], [960, 480], [700, 480], [640, 340], [580, 340], [520, 480], [0, 480]]}
+      ],
+      "obstacles": [
+        {"type": "door", "name": "neck", "x": 598, "y": 200, "w": 24, "h": 140, "dx": 0, "dy": -140, "colour": "#ff5fa2"},
+        {"type": "button", "opens": "neck", "x": 400, "y": 140, "colour": "#ff5fa2", "wire": [[400, 270], [598, 270]]},
+        {"type": "sand", "x": 735, "y": 235, "w": 60, "h": 70, "radius": 30}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 270},
+        {"type": "gears", "x": 596, "y": 86},
+        {"type": "toycar", "x": 610, "y": 462, "angle": 8, "scale": 0.66, "colour": "#e8503f"},
+        {"type": "nut", "x": 120, "y": 4, "r": 14, "angle": 10},
+        {"type": "screw", "x": 190, "y": 4, "angle": 5, "scale": 0.7},
+        {"type": "spring", "x": 330, "y": 2, "scale": 0.8},
+        {"type": "nut", "x": 850, "y": 4, "r": 15, "colour": "#b9c0ca"},
+        {"type": "brush", "x": 160, "y": 540, "angle": 4, "colour": "#ff5fa2", "scale": 0.9},
+        {"type": "screw", "x": 820, "y": 540, "angle": -6, "scale": 0.8},
+        {"type": "paint", "x": -108, "y": 230, "r": 44, "colour": "#ff5fa2"},
+        {"type": "wrench", "x": 1066, "y": 280, "angle": 82}
+      ]
+    },
+    {
+      "id": "w3-4",
+      "name": "Against the Grain",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Power through, or go around",
+      "ball": {"x": 95, "y": 150},
+      "cup": {"x": 870, "y": 120},
+      "outline": [
+        {"corner": 64, "points": [[0, 0], [960, 0], [960, 540], [210, 540], [120, 450], [120, 300], [0, 300]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 300, "y": 0, "w": 370, "h": 232, "heading": 180, "speed": 340},
+        {"type": "wall", "x": 250, "y": 232, "w": 470, "h": 26},
+        {"type": "sand", "x": 430, "y": 300, "w": 120, "h": 80, "radius": 38},
+        {"type": "sand", "x": 610, "y": 440, "w": 110, "h": 72, "radius": 36},
+        {"type": "bumper", "x1": 952, "y1": 400, "x2": 820, "y2": 532}
+      ],
+      "decor": [
+        {"type": "tee", "x": 95, "y": 150},
+        {"type": "gears", "x": 34, "y": 430},
+        {"type": "nut", "x": 30, "y": 372, "r": 13, "colour": "#b9c0ca"},
+        {"type": "screw", "x": 60, "y": 520, "angle": -15, "scale": 0.8},
+        {"type": "paint", "x": -108, "y": 120, "r": 42, "colour": "#58b368"},
+        {"type": "brush", "x": -104, "y": 240, "angle": 75, "colour": "#58b368"},
+        {"type": "toycar", "x": 1066, "y": 200, "angle": 85, "colour": "#ffd257"},
+        {"type": "nut", "x": 1056, "y": 330, "r": 22}
+      ]
+    },
+    {
+      "id": "w3-5",
+      "name": "Special Delivery",
+      "par": 4,
+      "maxStrokes": 6,
+      "hint": "The button opens the belt",
+      "ball": {"x": 85, "y": 455},
+      "cup": {"x": 885, "y": 455},
+      "outline": [
+        {"corner": 40, "points": [[0, 0], [350, 0], [450, 94], [540, 94], [540, 540], [0, 540]]},
+        {"corner": 60, "points": [[660, 0], [960, 0], [960, 540], [780, 540], [780, 330], [660, 330]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 0, "y": 0, "w": 500, "h": 150, "heading": 0, "speed": 200},
+        {"type": "belt", "x": 215, "y": 180, "w": 84, "h": 310, "heading": 90, "speed": 200},
+        {"type": "wall", "x": 132, "y": 150, "w": 408, "h": 26},
+        {"type": "door", "name": "lane", "x": 0, "y": 151, "w": 132, "h": 24, "dx": -132, "dy": 0, "colour": "#ff5fa2"},
+        {"type": "button", "opens": "lane", "x": 455, "y": 290, "colour": "#ff5fa2", "wire": [[455, 206], [66, 206], [66, 176]]},
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 495, "y": 122, "heading": 0}, "b": {"x": 740, "y": 80, "heading": 45}},
+        {"type": "sand", "x": 868, "y": 220, "w": 92, "h": 90, "radius": 42}
+      ],
+      "decor": [
+        {"type": "tee", "x": 85, "y": 455},
+        {"type": "toycar", "x": 712, "y": 446, "angle": -90, "scale": 0.62, "colour": "#e8503f"},
+        {"type": "nut", "x": 598, "y": 60, "r": 17, "angle": 12},
+        {"type": "screw", "x": 598, "y": 130, "angle": 78, "scale": 0.8},
+        {"type": "spring", "x": 600, "y": 268, "angle": 86, "scale": 0.85},
+        {"type": "nut", "x": 612, "y": 352, "r": 12, "angle": 25, "colour": "#b9c0ca"},
+        {"type": "gears", "x": 628, "y": 438},
+        {"type": "nut", "x": 500, "y": 14, "r": 15, "angle": 5},
+        {"type": "paint", "x": -108, "y": 150, "r": 44, "colour": "#ff5fa2"},
+        {"type": "brush", "x": -106, "y": 268, "angle": 70, "colour": "#ff5fa2"},
+        {"type": "wrench", "x": 1066, "y": 300, "angle": 82}
+      ]
+    }
+,
+    {
+      "id": "w3-6",
+      "name": "Two Keys",
+      "par": 5,
+      "maxStrokes": 7,
+      "hint": "Pink first, then yellow",
+      "ball": {"x": 90, "y": 440},
+      "cup": {"x": 860, "y": 410},
+      "outline": [
+        {"corner": 56, "points": [[0, 0], [960, 0], [960, 540], [0, 540]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 470, "y": 0, "w": 250, "h": 232, "heading": 180, "speed": 190},
+        {"type": "wall", "x": 430, "y": 0, "w": 26, "h": 56},
+        {"type": "door", "name": "pink", "x": 431, "y": 56, "w": 24, "h": 130, "dx": 0, "dy": -130, "colour": "#ff5fa2"},
+        {"type": "wall", "x": 430, "y": 186, "w": 26, "h": 150},
+        {"type": "door", "name": "yellow", "x": 431, "y": 336, "w": 24, "h": 130, "dx": 0, "dy": 130, "colour": "#ffd257"},
+        {"type": "wall", "x": 430, "y": 466, "w": 26, "h": 74},
+        {"type": "wall", "x": 456, "y": 232, "w": 504, "h": 26},
+        {"type": "button", "opens": "pink", "x": 330, "y": 270, "colour": "#ff5fa2", "wire": [[330, 121], [431, 121]]},
+        {"type": "button", "opens": "yellow", "x": 850, "y": 120, "colour": "#ffd257", "wire": [[762, 120], [762, 445], [455, 445]]},
+        {"type": "sand", "x": 640, "y": 300, "w": 70, "h": 90, "radius": 34}
+      ],
+      "decor": [
+        {"type": "tee", "x": 90, "y": 440},
+        {"type": "paint", "x": -108, "y": 150, "r": 42, "colour": "#ff5fa2"},
+        {"type": "paint", "x": -104, "y": 262, "r": 34, "colour": "#ffd257"},
+        {"type": "brush", "x": -104, "y": 380, "angle": 72, "colour": "#ffd257"},
+        {"type": "wrench", "x": 1066, "y": 280, "angle": 82}
+      ]
+    },
+    {
+      "id": "w3-7",
+      "name": "Sorting Office",
+      "par": 3,
+      "maxStrokes": 5,
+      "hint": "Follow the shapes",
+      "ball": {"x": 75, "y": 270},
+      "cup": {"x": 850, "y": 110},
+      "outline": [
+        {"corner": 26, "points": [[0, 0], [180, 0], [240, 57], [420, 57], [420, 113], [190, 113], [190, 242], [420, 242], [420, 298], [190, 298], [190, 427], [420, 427], [420, 483], [240, 483], [180, 540], [0, 540]]},
+        {"corner": 60, "points": [[520, 0], [960, 0], [960, 540], [520, 540]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 210, "y": 57, "w": 175, "h": 56, "heading": 0, "speed": 200},
+        {"type": "belt", "x": 210, "y": 242, "w": 175, "h": 56, "heading": 0, "speed": 200},
+        {"type": "belt", "x": 210, "y": 427, "w": 175, "h": 56, "heading": 0, "speed": 200},
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 388, "y": 85, "heading": 0}, "b": {"x": 590, "y": 450, "heading": 0}},
+        {"type": "portal", "colour": "#ffd257", "a": {"x": 388, "y": 270, "heading": 0}, "b": {"x": 60, "y": 60, "heading": 90}},
+        {"type": "portal", "colour": "#ff5fa2", "a": {"x": 388, "y": 455, "heading": 0}, "b": {"x": 590, "y": 100, "heading": 0}},
+        {"type": "gate", "x": 132, "y": 384, "w": 20, "h": 68, "dx": 0, "dy": 76, "period": 3.0, "hold": 0.2},
+        {"type": "belt", "x": 680, "y": 390, "w": 190, "h": 120, "heading": 180, "speed": 190},
+        {"type": "wall", "x": 640, "y": 232, "w": 320, "h": 26},
+        {"type": "sand", "x": 700, "y": 70, "w": 66, "h": 66, "radius": 32}
+      ],
+      "decor": [
+        {"type": "tee", "x": 75, "y": 270},
+        {"type": "nut", "x": 300, "y": 176, "r": 17, "angle": 10},
+        {"type": "screw", "x": 330, "y": 178, "angle": 10, "scale": 0.7},
+        {"type": "spring", "x": 310, "y": 362, "scale": 0.8, "angle": 6},
+        {"type": "nut", "x": 470, "y": 60, "r": 12, "colour": "#b9c0ca"},
+        {"type": "wrench", "x": -112, "y": 130, "angle": 80},
+        {"type": "paint", "x": -108, "y": 330, "r": 38, "colour": "#57e6d0"},
+        {"type": "toycar", "x": 1066, "y": 270, "angle": 80, "colour": "#e8503f"}
+      ]
+    },
+    {
+      "id": "w3-8",
+      "name": "The Toy Machine",
+      "par": 5,
+      "maxStrokes": 7,
+      "hint": "Start the machine",
+      "ball": {"x": 80, "y": 455},
+      "cup": {"x": 735, "y": 455},
+      "outline": [
+        {"corner": 40, "points": [[0, 94], [90, 94], [190, 0], [540, 0], [540, 540], [0, 540]]},
+        {"corner": 60, "points": [[660, 0], [960, 0], [960, 540], [660, 540]]}
+      ],
+      "obstacles": [
+        {"type": "belt", "x": 40, "y": 0, "w": 500, "h": 150, "heading": 180, "speed": 200},
+        {"type": "wall", "x": 0, "y": 150, "w": 408, "h": 26},
+        {"type": "door", "name": "lane", "x": 408, "y": 151, "w": 132, "h": 24, "dx": 132, "dy": 0, "colour": "#ff5fa2"},
+        {"type": "gate", "x": 250, "y": 176, "w": 26, "h": 190, "dx": 0, "dy": 174, "period": 3.4, "hold": 0.16},
+        {"type": "button", "opens": "lane", "x": 455, "y": 430, "colour": "#ff5fa2", "wire": [[474, 430], [474, 176]]},
+        {"type": "portal", "colour": "#57e6d0", "a": {"x": 45, "y": 122, "heading": 180}, "b": {"x": 730, "y": 80, "heading": 90}},
+        {"type": "wall", "x": 660, "y": 290, "w": 170, "h": 26},
+        {"type": "door", "name": "last", "x": 830, "y": 291, "w": 130, "h": 24, "dx": 130, "dy": 0, "colour": "#ffd257"},
+        {"type": "button", "opens": "last", "x": 725, "y": 235, "colour": "#ffd257", "wire": [[860, 235], [860, 291]]},
+        {"type": "belt", "x": 840, "y": 60, "w": 80, "h": 150, "heading": 90, "speed": 180},
+        {"type": "sand", "x": 840, "y": 440, "w": 90, "h": 80, "radius": 38}
+      ],
+      "decor": [
+        {"type": "tee", "x": 80, "y": 455},
+        {"type": "nut", "x": 60, "y": 8, "r": 17, "angle": 10},
+        {"type": "screw", "x": 20, "y": 30, "angle": 30, "scale": 0.7},
+        {"type": "gears", "x": 596, "y": 120},
+        {"type": "spring", "x": 600, "y": 250, "angle": 88, "scale": 0.8},
+        {"type": "nut", "x": 598, "y": 330, "r": 14},
+        {"type": "toycar", "x": 600, "y": 440, "angle": -90, "scale": 0.62, "colour": "#e8503f"},
+        {"type": "paint", "x": -108, "y": 190, "r": 42, "colour": "#ffd257"},
+        {"type": "brush", "x": -104, "y": 320, "angle": 74, "colour": "#ff5fa2"},
+        {"type": "wrench", "x": 1066, "y": 280, "angle": 82}
+      ]
+    }
+  ]
+}

@@ -50,18 +50,28 @@ for (const level of levels) {
       tries++;
       longest = Math.max(longest, r.seconds);
       if (r.sunk) { sinks++; continue; }
-      const key = `${Math.round(r.ball.x / 60)},${Math.round(r.ball.y / 60)}`;
+      const key = `${Math.round(r.ball.x / 60)},${Math.round(r.ball.y / 60)},${r.gates.filter((g) => g.open).length}`;
       if (!seen.has(key)) { seen.add(key); next.set(key, r); }
     }
     report.push(`shot ${shot}: ${sinks}/${tries} sink`);
     if (sinks) solvedIn = shot;
     const all = [...next.values()];
-    const stride = Math.max(1, all.length / BEAM);
-    states = Array.from({ length: Math.min(BEAM, all.length) }, (_, i) => all[Math.floor(i * stride)]);
+    // Share the beam between stages of progress: doors opened, and which island the ball is on.
+    const stages = new Map();
+    for (const s of all) {
+      const stage = `${s.gates.filter((g) => g.open).length},${s.outline.findIndex((points) => insideOutline([points], s.ball.x, s.ball.y))}`;
+      if (!stages.has(stage)) stages.set(stage, []);
+      stages.get(stage).push(s);
+    }
+    const share = Math.ceil(BEAM / stages.size);
+    states = [...stages.values()].flatMap((group) => {
+      const stride = Math.max(1, group.length / share);
+      return Array.from({ length: Math.min(share, group.length) }, (_, i) => group[Math.floor(i * stride)]);
+    });
   }
   const target = level.par - RULES.crownMargin;
   const ok = solvedIn > 0 && solvedIn <= target && longest < 12; // a longer roll means a stuck ball
   failed ||= !ok;
   print(`${ok ? 'ok  ' : 'FAIL'} ${level.id} ${level.name}: best found ${solvedIn || '-'}, crown needs ${target}, longest roll ${longest.toFixed(1)}s | ${report.join(', ')}`);
 }
-if (failed) quit(1);
+if (failed) throw new Error('needs work'); // jsc ignores quit codes, but a throw fails the run
