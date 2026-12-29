@@ -65,26 +65,27 @@
     },
     {
       "id": "w1-3",
-      "name": "Rubber Corners",
-      "par": 3,
-      "maxStrokes": 5,
-      "hint": "Red rubber keeps your speed up",
-      "ball": {"x": 150, "y": 440},
-      "cup": {"x": 200, "y": 100},
+      "name": "Change Trains",
+      "par": 2,
+      "maxStrokes": 4,
+      "hint": "Roll into the ring and out of its twin",
+      "ball": {"x": 300, "y": 442},
+      "cup": {"x": 360, "y": 98},
       "obstacles": [
-        {"type": "bumper", "x1": 790, "y1": 532, "x2": 952, "y2": 370},
-        {"type": "bumper", "x1": 790, "y1": 8, "x2": 952, "y2": 170}
+        {"type": "portal", "colour": "#b98cff", "a": {"x": 640, "y": 442, "heading": 0}, "b": {"x": 640, "y": 98, "heading": 180}}
       ],
-      "outline": {"corner": 40, "points": [[0, 0], [960, 0], [960, 540], [0, 540], [0, 345], [650, 345], [650, 195], [0, 195]]},
+      "outline": [
+        {"corner": 70, "points": [[110, 345], [850, 345], [850, 540], [110, 540]]},
+        {"corner": 70, "points": [[110, 0], [850, 0], [850, 195], [110, 195]]}
+      ],
       "decor": [
-        {"type": "tee", "x": 150, "y": 440},
-        {"type": "train", "x": 0, "y": 270, "length": 596, "start": 120},
-        {"type": "tree", "x": 910, "y": 48, "r": 32, "colour": "#2c7d63"},
-        {"type": "tree", "x": 925, "y": 96, "r": 16, "colour": "#e08a35"},
-        {"type": "tree", "x": 912, "y": 496, "r": 30, "colour": "#3d8f4a"},
-        {"type": "tree", "x": 870, "y": 516, "r": 15, "colour": "#7fae3c"},
+        {"type": "tee", "x": 300, "y": 442},
+        {"type": "train", "x": 0, "y": 270, "length": 960, "start": 250},
+        {"type": "tree", "x": 14, "y": 40, "r": 28, "colour": "#3d8f4a"},
+        {"type": "tree", "x": 946, "y": 500, "r": 28, "colour": "#e08a35"},
+        {"type": "tree", "x": 946, "y": 40, "r": 26, "colour": "#2c7d63"},
         {"type": "mug", "x": -108, "y": 430},
-        {"type": "balls", "x": 1062, "y": 80}
+        {"type": "balls", "x": 1062, "y": 130}
       ]
     },
     {
@@ -148,6 +149,7 @@
       "name": "Switchback",
       "par": 3,
       "maxStrokes": 5,
+      "hint": "Red rubber keeps your speed up",
       "ball": {"x": 130, "y": 110},
       "cup": {"x": 830, "y": 430},
       "obstacles": [
@@ -213,7 +215,7 @@
       "name": "The Old Windmill",
       "par": 4,
       "maxStrokes": 6,
-      "hint": "The windmill works the gate",
+      "hint": "Time the gate, or find the shortcut",
       "ball": {"x": 135, "y": 455},
       "cup": {"x": 690, "y": 445},
       "outline": {
@@ -227,7 +229,8 @@
         {"type": "bumper", "x1": 790, "y1": 8, "x2": 952, "y2": 170},
         {"type": "wall", "x": 590, "y": 290, "w": 200, "h": 28},
         {"type": "bumper", "x1": 952, "y1": 410, "x2": 830, "y2": 532},
-        {"type": "sand", "x": 622, "y": 340, "w": 120, "h": 58, "radius": 29}
+        {"type": "sand", "x": 622, "y": 340, "w": 120, "h": 58, "radius": 29},
+        {"type": "portal", "colour": "#b98cff", "a": {"x": 360, "y": 195, "heading": 15}, "b": {"x": 790, "y": 362, "heading": 140}}
       ],
       "decor": [
         {"type": "tee", "x": 135, "y": 455},

@@ -1,7 +1,7 @@
 {
   "id": "space-playroom",
   "name": "Space Playroom",
-  "unlockCrowns": 4,
+  "unlockAfter": "w1-3",
   "theme": {
     "space": true,
     "felt": "#3a4bb0",
@@ -21,9 +21,9 @@
       "name": "First Contact",
       "par": 2,
       "maxStrokes": 4,
-      "hint": "Roll into the ring and out of its twin",
-      "ball": {"x": 110, "y": 270},
-      "cup": {"x": 850, "y": 270},
+      "hint": "The angle you go in is the angle you come out",
+      "ball": {"x": 120, "y": 350},
+      "cup": {"x": 850, "y": 182},
       "outline": [
         {"corner": 60, "points": [[80, 80], [320, 80], [400, 160], [400, 380], [320, 460], [80, 460], [0, 380], [0, 160]]},
         {"corner": 60, "points": [[640, 80], [880, 80], [960, 160], [960, 380], [880, 460], [640, 460], [560, 380], [560, 160]]}
@@ -32,7 +32,7 @@
         {"type": "portal", "colour": "#57e6d0", "a": {"x": 325, "y": 270, "heading": 0}, "b": {"x": 625, "y": 270, "heading": 0}}
       ],
       "decor": [
-        {"type": "tee", "x": 110, "y": 270},
+        {"type": "tee", "x": 120, "y": 350},
         {"type": "ufo", "x": 480, "y": 150},
         {"type": "rocket", "x": 480, "y": 365, "angle": -12, "scale": 0.72},
         {"type": "star", "x": 480, "y": 30, "r": 14, "angle": 0.2},

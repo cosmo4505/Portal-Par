@@ -44,7 +44,7 @@ export function createRewards(levels, store) {
     /** Every item in earning order: { id, kind, look, name, open, need }. */
     items: () => REWARDS.flatMap((r) => r.items.map((id) => {
       const [kind, look] = id.split(':');
-      return { id, kind, look, name: NAMES[id], open: !missing(r), need: r.world ? `All World ${r.world}` : `${r.crowns} crowns` };
+      return { id, kind, look, name: NAMES[id], open: !missing(r), need: r.world ? `Complete World\u00a0${r.world}` : `${r.crowns} crowns` };
     })),
     openIds: () => REWARDS.filter((r) => !missing(r)).flatMap((r) => r.items),
     /** The closest reward still to earn, or null once everything is open. */

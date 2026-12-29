@@ -54,13 +54,13 @@ export function createUI(levels, store, rewards, actions) {
   function nearbyWorlds(current) {
     const at = actions.worlds.indexOf(current);
     return [actions.worlds[at - 1], actions.worlds[at + 1]].filter(Boolean).map((world) => {
-      const { number, need, have, open } = actions.worldStatus(world);
+      const { number, need, have, after, open } = actions.worldStatus(world);
       const b = document.createElement('button');
       b.className = open ? 'world' : 'world locked';
       b.innerHTML = open
         ? `World ${number}`
-        : `<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z"/></svg>World ${number}<b>${have}/${need}</b><svg class="gold" viewBox="0 0 48 36"><path d="M4 32 2 8l12 9L24 2l10 15 12-9-2 24z"/></svg>`;
-      b.setAttribute('aria-label', open ? `Go to World ${number}, ${world.name}` : `World ${number}, ${world.name}, locked: ${have} of ${need} crowns`);
+        : `<svg viewBox="0 0 24 24"><path d="M7 11V8a5 5 0 0 1 10 0v3M5.500 11h13v9h-13z"/></svg>World ${number}${after ? '' : `<b>${have}/${need}</b><svg class="gold" viewBox="0 0 48 36"><path d="M4 32 2 8l12 9L24 2l10 15 12-9-2 24z"/></svg>`}`;
+      b.setAttribute('aria-label', open ? `Go to World ${number}, ${world.name}` : `World ${number}, ${world.name}, locked: ${after ? `finish ${after} first` : `${have} of ${need} crowns`}`);
       b.onclick = () => { b.blur(); actions.visitWorld(world); };
       return b;
     });

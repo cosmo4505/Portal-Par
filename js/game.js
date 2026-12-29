@@ -23,12 +23,15 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
   let playing = false;
 
   const worlds = [...new Set(levels.map((l) => l.world))];
-  /** A world opens once enough crowns were earned in the one before it. */
+  /** A world opens after one level is beaten, or once the world before it has enough crowns. */
   function worldStatus(world) {
-    const before = worlds[worlds.indexOf(world) - 1];
+    const number = worlds.indexOf(world) + 1;
+    const before = worlds[number - 2];
+    const after = before && levels.find((l) => l.id === world.unlockAfter);
+    if (after) return { number, after: after.label, open: store.isCleared(after.id) };
     const need = before ? world.unlockCrowns ?? 0 : 0;
     const have = levels.filter((l) => l.world === before && store.hasCrown(l.id)).length;
-    return { number: worlds.indexOf(world) + 1, need, have, open: have >= need };
+    return { number, need, have, open: have >= need };
   }
   const startsWorld = (i) => levels[i - 1]?.world !== levels[i].world;
   const isUnlocked = (i) => worldStatus(levels[i].world).open && (startsWorld(i) || store.isCleared(levels[i].id) || store.isCleared(levels[i - 1].id));
@@ -62,7 +65,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
   /** Opens a world at its first unfinished level, or explains what it needs. */
   function visitWorld(world) {
     if (state === 'ad') return;
-    const { number, need, have, open } = worldStatus(world);
+    const { number, need, have, after, open } = worldStatus(world);
     if (open) {
       const own = levels.filter((l) => l.world === world);
       goTo(levels.indexOf(own.find((l) => !store.isCleared(l.id)) ?? own[0]));
@@ -72,7 +75,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     input.cancel();
     ui.showCard({
       title: `World ${number}: ${world.name}`,
-      text: `Earn ${ui.plural(need - have, 'more crown')} in World ${number - 1} to open it. Beat par on a level to win its crown.`,
+      text: after ? `Finish level ${after} to open it.` : `Earn ${ui.plural(need - have, 'more crown')} in World ${number - 1} to open it. Beat par on a level to win its crown.`,
       buttons: [{ label: 'Keep playing', primary: true, action: ui.hideCard }],
     });
   }
@@ -197,14 +200,15 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     if (last) {
       const crowns = course.filter((l) => store.hasCrown(l.id)).length;
       text += ` ${level.world.name} finished with ${crowns} of ${course.length} crowns.`;
-      if (status && !status.open) text += ` ${ui.plural(status.need - status.have, 'more crown')} to open World ${status.number}.`;
+      if (status?.need && !status.open) text += ` ${ui.plural(status.need - status.have, 'more crown')} to open World ${status.number}.`;
     } else if (!crown) text += ` Sink it in ${level.par - RULES.crownMargin} for the crown.`;
     if (opened) text += ` World ${status.number} is open: ${upcoming.name}!`;
 
     const buttons = [{ label: 'Play again', action: reset }];
     if (!last) buttons.unshift({ label: 'Next level', action: () => next(() => goTo(index + 1)) });
     else buttons.unshift({ label: 'Back to level 1', action: () => next(() => goTo(levels.indexOf(course[0]))) });
-    if (opened || (last && status?.open)) buttons.unshift(visit);
+    if (opened && status.after && !last) buttons.splice(1, 0, visit); // an early door: carrying on stays first
+    else if (opened || (last && status?.open)) buttons.unshift(visit);
     buttons[0].primary = true;
     ui.showCard({ title, text, crown, buttons, earned, next: rewards.next() });
   }
