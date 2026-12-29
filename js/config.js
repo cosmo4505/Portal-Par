@@ -1,7 +1,8 @@
 // Every tunable number lives here so game feel can be adjusted in one place.
 // Distances are board units (the felt is BOARD.w x BOARD.h), speeds are units/second.
 
-export const DEV = !/[?&]dev=0\b/.test(globalThis.location?.search ?? '');
+/** The level selector and test hooks. Off unless the address ends in ?dev=1. */
+export const DEV = /[?&]dev=1\b/.test(globalThis.location?.search ?? '');
 
 export const BOARD = { w: 960, h: 540, frame: 34 };
 

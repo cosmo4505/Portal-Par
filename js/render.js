@@ -589,6 +589,44 @@ export function createRenderer(canvas, stage) {
     ctx.stroke();
   }
 
+  /** The first-shot lesson: a hand pulling back beside the ball. Needs no words. */
+  function drawHand(ball, aim) {
+    const pull = (AIM.cancelAt + aim.power * (1 - AIM.cancelAt)) * api.fullPull;
+    const from = { x: ball.x - aim.dy * 74, y: ball.y + aim.dx * 74 };
+    const to = { x: from.x - aim.dx * pull, y: from.y - aim.dy * pull };
+    ctx.save();
+    ctx.globalAlpha = aim.hand;
+    ctx.lineCap = 'round';
+    ctx.lineWidth = 6;
+    ctx.strokeStyle = 'rgba(255,253,242,0.55)';
+    ctx.beginPath();
+    ctx.moveTo(from.x, from.y);
+    ctx.lineTo(to.x, to.y);
+    ctx.stroke();
+    ctx.translate(to.x, to.y);
+    ctx.fillStyle = 'rgba(255,253,242,0.4)';
+    ctx.beginPath();
+    ctx.arc(0, 0, 17, 0, 7);
+    ctx.fill();
+    ctx.rotate(-view.angle); // always upright on screen
+    ctx.scale(1.25, 1.25);
+    const hand = new Path2D();
+    roundedRect(hand, -5, -4, 10, 34, 5); // pointing finger
+    roundedRect(hand, -5, 14, 31, 26, 9); // palm and curled fingers
+    const thumb = new Path2D();
+    roundedRect(thumb, -5, -4, 10, 22, 5);
+    hand.addPath(thumb, new DOMMatrix().translate(-9, 20).rotate(-38));
+    shadow(ctx, 5, 0.45, 7);
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = '#3a2316';
+    ctx.stroke(hand);
+    noShadow(ctx);
+    ctx.fillStyle = '#fffdf2';
+    ctx.fill(hand);
+    ctx.restore();
+  }
+
   /** `gap` is the space between the club face and the ball. */
   function drawClub(x, y, dx, dy, gap, alpha) {
     ctx.save();
@@ -697,6 +735,7 @@ export function createRenderer(canvas, stage) {
     if (cancelling) drawCancel(ball);
     drawFlag(sim, clock);
     if (aim) drawClub(ball.x, ball.y, aim.dx, aim.dy, pullGap(aim.power), 1);
+    if (aim?.hand) drawHand(ball, aim);
     if (club) {
       const at = club.from ??= { x: ball.x, y: ball.y };
       const fade = club.struck ? 1 - Math.min(1, (club.age - AIM.swingTime) / 0.3) : 1;

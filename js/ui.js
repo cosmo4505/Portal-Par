@@ -15,7 +15,7 @@ export function createUI(levels, store, rewards, actions) {
   $('open-looks').onclick = openCollection;
   $('close-looks').onclick = () => $('looks').close();
   $('looks').onclick = (e) => { if (e.target === $('looks')) $('looks').close(); }; // the backdrop
-  $('looks').onclose = () => $('open-looks').blur();
+  $('looks').onclose = () => { $('open-looks').blur(); actions.resume(); };
 
   if (DEV) {
     $('dev').hidden = false;
@@ -34,7 +34,7 @@ export function createUI(levels, store, rewards, actions) {
     $('level-name').textContent = level.name;
     $('hint').textContent = level.hint ?? '';
     $('par').innerHTML = `Par ${level.par} · <b>Crown in ${level.par - RULES.crownMargin}</b>`;
-    select.value = index;
+    if (DEV) select.value = index;
     showNew();
     const buttons = levels.map((l, i) => {
       if (l.world !== level.world) return null;
@@ -85,7 +85,7 @@ export function createUI(levels, store, rewards, actions) {
     showCollection();
     rewards.markSeen();
     showNew();
-    if (!$('looks').open) $('looks').showModal();
+    if (!$('looks').open) { actions.pause(); actions.track('button', 'collection', 'interact'); $('looks').showModal(); }
   }
 
   function showCollection() {

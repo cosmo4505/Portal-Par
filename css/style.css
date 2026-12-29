@@ -102,6 +102,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 .tiles button:disabled { cursor: default; background: #f3e9d3; }
 .tiles button:disabled canvas { opacity: .45; }
 
+/* On touch screens Poki lays its own 46px button over the top left corner. */
+@media (pointer: coarse) {
+  .poki #title { padding-left: 46px; }
+}
+
 /* Phones held upright: the board itself is turned to run up the screen. */
 @media (orientation: portrait) {
   #hud { grid-template: "title tools" auto "score score" auto "stage stage" minmax(0, 1fr) "hint hint" auto "levels levels" auto "dev dev" auto / minmax(0, 1fr) auto; gap: 6px 10px; padding-left: 10px; padding-right: 10px; }
@@ -135,4 +140,6 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
   #card-reward { margin-bottom: 10px; padding: 4px 12px; }
   #card-actions { grid-auto-flow: column; grid-auto-columns: 1fr; }
 }
+@media (pointer: coarse) and (orientation: portrait) { .poki #score { padding-left: 46px; } }
+@media (pointer: coarse) and (orientation: landscape) and (max-height: 500px) { .poki #title { padding: 60px 0 0; } .poki #tools { align-self: start; } }
 @media (prefers-reduced-motion: reduce) { .panel, #card-crown { animation: none; } }

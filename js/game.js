@@ -21,6 +21,8 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
   let rollTime = 0;
   let timer = 0;
   let playing = false;
+  let offered = false; // the extra shot was already offered and used, or no ad was available
+  let taught = false; // the player has pulled back at least once
 
   const worlds = [...new Set(levels.map((l) => l.world))];
   /** A world opens after one level is beaten, or once the world before it has enough crowns. */
@@ -37,9 +39,10 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
   const isUnlocked = (i) => worldStatus(levels[i].world).open && (startsWorld(i) || store.isCleared(levels[i].id) || store.isCleared(levels[i - 1].id));
   const ui = makeUI({
     reset, goTo, isUnlocked, toggleMute, visitWorld, worlds, worldStatus, wearLooks, stopAiming: () => input.cancel(),
+    pause, resume, busy: () => state === 'ad', track: platform.track,
     resetProgress() { store.resetProgress(); wearLooks(); goTo(0); },
   });
-  const input = createInput(canvas, { onPress: audio.unlock, onRelease: release });
+  const input = createInput(canvas, { onPress: press, onRelease: release });
 
   /** Puts the chosen ball, trail and putter on the table. */
   function wearLooks() {
@@ -52,6 +55,22 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     if (value === playing) return;
     playing = value;
     if (value) platform.gameplayStart(); else platform.gameplayStop();
+  }
+
+  const inPlay = () => state === 'ready' || state === 'swinging' || state === 'rolling';
+  /** Portals count play from the first touch, not from when the page loads. */
+  function press() {
+    audio.unlock();
+    if (inPlay()) setPlaying(true);
+  }
+  let paused = false; // a menu covers a round that was under way
+  function pause() {
+    paused = playing;
+    setPlaying(false);
+  }
+  function resume() {
+    if (paused && inPlay()) setPlaying(true);
+    paused = false;
   }
 
   function goTo(i) {
@@ -73,10 +92,11 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     }
     if (state !== 'ready') return; // never cover a shot in progress
     input.cancel();
+    pause();
     ui.showCard({
       title: `World ${number}: ${world.name}`,
       text: after ? `Finish level ${after} to open it.` : `Earn ${ui.plural(need - have, 'more crown')} in World ${number - 1} to open it. Beat par on a level to win its crown.`,
-      buttons: [{ label: 'Keep playing', primary: true, action: ui.hideCard }],
+      buttons: [{ label: 'Keep playing', primary: true, action: () => { ui.hideCard(); resume(); } }],
     });
   }
 
@@ -89,12 +109,14 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     state = 'ready';
     strokes = extra = rollTime = backlog = 0;
     aim = club = sinking = null;
+    offered = false;
     ui.hideCard();
     ui.showLevel(level, index);
     ui.showStrokes(strokes, level.maxStrokes, extra);
   }
 
   function toggleMute() {
+    if (state === 'ad') return;
     audio.unlock();
     audio.setMuted(!audio.muted);
     store.setMuted(audio.muted);
@@ -123,7 +145,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     club.struck = true;
     shoot(sim, club.dx, club.dy, club.power);
     audio.play('putt', club.power);
-    strokes++;
+    if (++strokes === 1) platform.track('level', level.label, 'start');
     rollTime = 0;
     state = 'rolling';
     ui.showStrokes(strokes, level.maxStrokes, extra);
@@ -157,6 +179,18 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     return dots;
   }
 
+  /** Before the first ever shot: a hand pulls back and lets go, on a loop. */
+  function demonstrate() {
+    const t = (clock % 2.8) / 2.8;
+    if (t > 0.82) return null;
+    const u = Math.min(1, t / 0.5);
+    const power = 0.04 + 0.5 * u * u * (3 - 2 * u);
+    const { ball, cup } = sim;
+    const far = Math.hypot(cup.x - ball.x, cup.y - ball.y);
+    const shot = { dx: (cup.x - ball.x) / far, dy: (cup.y - ball.y) / far, power };
+    return { ...shot, preview: preview(shot), hand: Math.min(1, t / 0.08, (0.82 - t) / 0.08) };
+  }
+
   function handleEvents() {
     for (const e of sim.events.splice(0)) {
       if (e.type === 'bounce') { fx.bounce(e); audio.play(e.material, e.speed); }
@@ -180,6 +214,8 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     store.record(level.id, strokes, crown);
     const earned = rewards.openIds().filter((id) => !had.includes(id));
     const opened = upcoming && !wasOpen && worldStatus(upcoming).open;
+    platform.track('level', level.label, 'complete');
+    for (const id of earned) platform.track('cosmetic', id, 'unlocked');
     ui.showLevel(level, index);
     audio.play('sink');
     if (crown) setTimeout(() => audio.play('crown'), 520);
@@ -204,7 +240,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     } else if (!crown) text += ` Sink it in ${level.par - RULES.crownMargin} for the crown.`;
     if (opened) text += ` World ${status.number} is open: ${upcoming.name}!`;
 
-    const buttons = [{ label: 'Play again', action: reset }];
+    const buttons = [{ label: 'Play again', action: () => next(reset) }];
     if (!last) buttons.unshift({ label: 'Next level', action: () => next(() => goTo(index + 1)) });
     else buttons.unshift({ label: 'Back to level 1', action: () => next(() => goTo(levels.indexOf(course[0]))) });
     if (opened && status.after && !last) buttons.splice(1, 0, visit); // an early door: carrying on stays first
@@ -223,6 +259,7 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     audio.setPaused(false);
     state = 'ready';
     go();
+    setPlaying(true);
   }
 
   function fail() {
@@ -231,22 +268,33 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     input.cancel();
     audio.play('fail');
     setPlaying(false);
-    const buttons = [{ label: 'Retry', primary: true, action: reset }];
-    if (extra < RULES.revivesPerAttempt) buttons.push({ label: 'Watch Ad (+1 Shot)', action: revive });
+    showFail();
+  }
+
+  function showFail() {
+    const buttons = [{ label: 'Retry', primary: true, action: () => { platform.track('level', level.label, 'fail'); next(reset); } }];
+    if (!offered && extra < RULES.revivesPerAttempt && platform.canReward()) {
+      buttons.push({ label: '🎬 Watch ad: +1 shot', action: revive });
+      platform.track('rewarded', 'extra-shot', 'visible');
+    }
     ui.showCard({ title: 'Out of strokes', text: 'That was your last shot. Go again?', buttons });
   }
 
   async function revive() {
     if (state !== 'failed') return;
     state = 'ad';
+    offered = true;
+    platform.track('rewarded', 'extra-shot', 'interact');
     ui.hideCard();
     audio.setPaused(true);
     let earned = false;
     try { earned = await platform.rewardedBreak(); } catch (err) { console.warn(err); }
     audio.setPaused(false);
-    if (!earned) { fail(); return; }
+    if (!earned) { state = 'failed'; showFail(); return; }
     extra++;
     state = 'ready';
+    setPlaying(true);
+    audio.play('press');
     ui.showStrokes(strokes, level.maxStrokes, extra);
   }
 
@@ -283,14 +331,17 @@ export function createGame({ levels, canvas, renderer, audio, store, rewards, pl
     if (sinking) sinking.age += dt;
 
     aim = state === 'ready' && input.drag ? readAim(input.drag) : null;
-    if (aim) { aim.preview = preview(aim); input.drag.pulled = true; }
+    if (aim) { aim.preview = preview(aim); input.drag.pulled = taught = true; }
     // Pulled back and then returned: letting go now cancels.
     const cancelling = state === 'ready' && !aim && Boolean(input.drag?.pulled);
     fx.update(dt, sim.ball, isMoving(sim));
+    const lesson = index === 0 && !taught && state === 'ready' && !strokes && !input.drag && !store.isCleared(level.id);
+    if (lesson) aim = demonstrate();
     renderer.draw({ sim, fx, aim, club, sinking, cancelling, clock });
   }
 
   window.addEventListener('keydown', (e) => {
+    if (state === 'ad') { e.preventDefault(); return; }
     if (ui.collectionOpen()) return; // the collection handles its own keys
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyR' && !e.repeat) reset();

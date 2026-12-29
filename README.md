@@ -54,5 +54,6 @@ Crowns earn balls, trails and putters. They are cosmetic only. `REWARDS` in `js/
 ## Release
 
 - Vercel serves the repository root as it is.
-- The dev level selector shows by default. Add `?dev=0` to hide it, and turn `DEV` off in `js/config.js` before a portal release.
+- Add `?dev=1` to the address for the level selector and `Reset progress`. Players never see it.
+- `./tools/build-poki.sh` makes `dist/portal-par-poki.zip` for upload to Poki: their SDK added, dev tools removed. `js/platform.js` is the only file that talks to the SDK; without it, ads are skipped and the extra shot is free.
 - Zip for a portal: `zip -r portal-par.zip index.html icon.svg css js levels`

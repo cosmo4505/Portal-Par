@@ -34,6 +34,8 @@ export function createInput(canvas, { onPress, onRelease, onCancel }) {
   canvas.addEventListener('pointercancel', (e) => { if (e.pointerId === pointer) input.cancel(); });
   canvas.addEventListener('mousedown', (e) => { if (e.button === 2) input.cancel(); });
   window.addEventListener('contextmenu', (e) => e.preventDefault());
+  // Portals show the game inside a longer page. Only our own scrolling lists may scroll.
+  window.addEventListener('wheel', (e) => { if (!e.target.closest?.('#looks, .panel')) e.preventDefault(); }, { passive: false });
   window.addEventListener('blur', input.cancel);
   return input;
 }

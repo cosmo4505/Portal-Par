@@ -20,7 +20,7 @@ async function boot() {
     makeUI: (actions) => createUI(levels, store, rewards, actions),
   });
   if (DEV) window.portalPar = game;
-  platform.ready();
+  platform.loaded();
 
   let last = performance.now();
   requestAnimationFrame(function frame(now) {
