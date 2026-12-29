@@ -22,6 +22,9 @@
       <p id="par"></p>
     </div>
     <div id="tools">
+      <button id="open-looks" class="round" aria-label="Balls, trails and putters" title="Balls, trails and putters">
+        <svg viewBox="0 0 24 24"><path d="M4 18.500 3 8l5 4 4-7 4 7 5-4-1 10.500z"/></svg>
+      </button>
       <button id="retry" class="round" aria-label="Restart level (R)" title="Restart (R)">
         <svg viewBox="0 0 24 24"><path d="M5 12a7 7 0 1 0 2.2-5.1M5 4v4.2h4.2"/></svg>
       </button>
@@ -40,9 +43,21 @@
       <svg id="card-crown" viewBox="0 0 48 36" aria-hidden="true"><path d="M4 30 2 8l12 9L24 2l10 15 12-9-2 22z"/></svg>
       <h2 id="card-title"></h2>
       <p id="card-text"></p>
+      <div id="card-reward" hidden></div>
       <div id="card-actions"></div>
     </div>
   </div>
+
+  <dialog id="looks" aria-labelledby="looks-title">
+    <div class="shelf">
+      <header>
+        <h2 id="looks-title">Your collection</h2>
+        <span id="looks-count"></span>
+        <button id="close-looks" autofocus>Done</button>
+      </header>
+      <div id="looks-list"></div>
+    </div>
+  </dialog>
 
   <script type="module" src="./js/main.js"></script>
 </body>

@@ -48,6 +48,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 .round .off, .round.muted .on { display: none; }
 .round.muted .off { display: inline; }
 
+#open-looks { position: relative; }
+#open-looks.new::after { content: ""; position: absolute; top: 0; right: 0; width: 13px; height: 13px; border-radius: 50%; background: var(--red); border: 2px solid var(--cream); }
+
 #hint { grid-area: hint; text-align: center; font-size: 16px; font-weight: 600; min-height: 1.300em; text-wrap: balance; }
 #levels { grid-area: levels; display: flex; gap: 5px; }
 #levels button { position: relative; width: 34px; height: 34px; border: 0; border-radius: 10px; background: #0004; font-size: 14px; font-weight: 700; }
@@ -75,6 +78,30 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 #card-actions button.primary { color: #fff; background: var(--green); box-shadow: 0 3px 0 #1d5a31; }
 #card-actions button:active { transform: translateY(3px); box-shadow: none; }
 
+#card-reward { display: flex; align-items: center; gap: 10px; margin-bottom: 16px; padding: 8px 12px; text-align: left; background: #f3e4c6; border-radius: 13px; }
+#card-reward.earned { background: #ffe39a; }
+#card-reward div { display: flex; flex-wrap: wrap; gap: 4px; flex: none; max-width: 90px; }
+#card #card-reward p { flex: 1; margin: 0; font-size: 13px; line-height: 1.250; }
+#card-reward b { display: block; font-size: 15px; color: var(--ink); }
+#card-reward button { min-height: 44px; padding: 0 16px; border: 0; border-radius: 11px; font-weight: 700; color: var(--ink); background: var(--gold); box-shadow: 0 3px 0 #b77d12; }
+#card-reward button:disabled { padding: 0 6px; background: none; box-shadow: none; cursor: default; }
+
+#looks { width: min(640px, calc(100% - 24px)); max-width: none; max-height: calc(100% - 24px); margin: auto; padding: 0; border: 0; border-radius: 20px; color: var(--ink); background: var(--paper); box-shadow: 0 5px 0 #c9a06c, 0 18px 40px #0008; overflow: auto; overscroll-behavior: contain; }
+#looks::backdrop { background: #2a170b99; }
+#looks header { position: sticky; top: 0; z-index: 1; display: flex; align-items: center; gap: 12px; padding: 14px 18px 10px; background: var(--paper); }
+#looks h2 { font-size: 22px; font-weight: 800; }
+#looks-count { flex: 1; font-size: 14px; font-weight: 600; color: var(--ink-soft); }
+#close-looks { min-height: 44px; padding: 0 18px; border: 0; border-radius: 13px; font-weight: 700; color: #fff; background: var(--green); box-shadow: 0 3px 0 #1d5a31; }
+#looks-list { padding: 0 18px 18px; }
+#looks h3 { margin: 8px 0 6px; font-size: 14px; color: var(--ink-soft); }
+.tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); gap: 8px; }
+.tiles button { display: flex; flex-direction: column; align-items: center; padding: 7px 4px; border: 0; border-radius: 13px; font-size: 13px; font-weight: 700; background: #ecdcbd; }
+.tiles canvas { margin-bottom: 4px; }
+.tiles small { min-height: 1.300em; font-size: 12px; font-weight: 600; color: var(--ink-soft); }
+.tiles button.used { box-shadow: inset 0 0 0 3px var(--green); }
+.tiles button:disabled { cursor: default; background: #f3e9d3; }
+.tiles button:disabled canvas { opacity: .45; }
+
 /* Phones held upright: the board itself is turned to run up the screen. */
 @media (orientation: portrait) {
   #hud { grid-template: "title tools" auto "score score" auto "stage stage" minmax(0, 1fr) "hint hint" auto "levels levels" auto "dev dev" auto / minmax(0, 1fr) auto; gap: 6px 10px; padding-left: 10px; padding-right: 10px; }
@@ -89,6 +116,9 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
 @media (orientation: landscape) and (max-height: 500px) {
   #hud { grid-template: "title stage tools" auto "score stage levels" auto "hint stage levels" 1fr "hint stage dev" auto / 116px minmax(0, 1fr) 116px; gap: 10px; }
   #title { display: block; }
+  #tools { gap: 4px; }
+  .round { width: 36px; height: 36px; }
+  .round svg { width: 20px; }
   #level-name { font-size: 17px; }
   #score, #hint { text-align: left; font-size: 14px; }
   #hint { align-self: start; }
@@ -98,7 +128,11 @@ button:focus-visible, select:focus-visible { outline: 3px solid var(--gold); out
   #levels button { width: 50px; height: 36px; }
   #levels button.world { width: 105px; padding: 0 4px; gap: 4px; margin: 0; font-size: 12px; }
   #dev select { width: 80px; }
-  .panel { padding: 16px 20px; }
+  .panel { width: min(460px, 100%); padding: 14px 20px; }
+  #card-crown { width: 44px; margin-bottom: 0; }
+  #card p { margin-bottom: 10px; }
+  #card #card-reward p { margin: 0; }
+  #card-reward { margin-bottom: 10px; padding: 4px 12px; }
   #card-actions { grid-auto-flow: column; grid-auto-columns: 1fr; }
 }
 @media (prefers-reduced-motion: reduce) { .panel, #card-crown { animation: none; } }

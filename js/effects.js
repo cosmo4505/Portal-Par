@@ -1,6 +1,7 @@
 // Short-lived visuals: trail, squash, particles, shake, and the rolling surface
 // of the ball. Reads simulation state and never changes it.
 import { PHYS } from './config.js';
+import { TRAILS } from './looks.js';
 
 const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 const CONFETTI = ['#f4b93a', '#d8503f', '#fff6e0', '#2f6ea8', '#8fd19e'];
@@ -13,10 +14,18 @@ export function createEffects() {
     return { x: Math.cos(i * 2.39996) * r, y: Math.sin(i * 2.39996) * r, z };
   });
 
+  // The ball's own x, y and z directions, for looks with a pattern.
+  const axes = [{ x: 1, y: 0, z: 0 }, { x: 0, y: 1, z: 0 }, { x: 0, y: 0, z: 1 }];
+  const surface = [...dimples, ...axes];
+  let style = TRAILS.chalk;
+  let sinceDrop = 0;
+
   const fx = {
     trail: [],
     particles: [],
     dimples,
+    axes,
+    setTrail(look) { style = TRAILS[look]; fx.trail.length = 0; },
     shakeX: 0,
     shakeY: 0,
     clear() { fx.trail.length = 0; fx.particles.length = 0; squash = null; shake = 0; },
@@ -74,7 +83,24 @@ export function createEffects() {
     }
   }
 
-  /** Rotates the dimples about the axis the ball rolls around. */
+  /** Leaves the trail's bits along the last stretch the ball covered. */
+  function drop(ball, travelled) {
+    const { every, life, size, spread, colours } = style.drops;
+    const speed = Math.hypot(ball.vx, ball.vy);
+    for (sinceDrop += travelled; sinceDrop >= every; sinceDrop -= every) {
+      const back = Math.min(sinceDrop, travelled) / speed;
+      spray(ball.x - ball.vx * back, ball.y - ball.vy * back, 1, () => ({
+        x: ball.x - ball.vx * back + (Math.random() - 0.5) * spread * 2,
+        y: ball.y - ball.vy * back + (Math.random() - 0.5) * spread * 2,
+        vx: ball.vx * 0.12, vy: ball.vy * 0.12,
+        life: life * (0.6 + Math.random() * 0.4),
+        size: size * (0.6 + Math.random() * 0.7),
+        colour: colours[Math.floor(Math.random() * colours.length)],
+      }));
+    }
+  }
+
+  /** Rotates the ball's surface about the axis the ball rolls around. */
   function roll(dx, dy) {
     const dist = Math.hypot(dx, dy);
     if (!dist) return;
@@ -82,7 +108,7 @@ export function createEffects() {
     const uy = dy / dist;
     const c = Math.cos(dist / PHYS.ballR);
     const s = Math.sin(dist / PHYS.ballR);
-    for (const p of dimples) {
+    for (const p of surface) {
       const along = p.x * ux + p.y * uy;
       const next = along * c + p.z * s;
       p.z = p.z * c - along * s;
@@ -94,8 +120,10 @@ export function createEffects() {
   function update(dt, ball, rolling) {
     clock += dt;
     const speed = Math.hypot(ball.vx, ball.vy);
-    if (rolling) fx.trail.push({ x: ball.x, y: ball.y, t: clock, heat: Math.max(0, Math.min(1, (speed - 380) / 600)) });
-    while (fx.trail.length && clock - fx.trail[0].t > 0.2) fx.trail.shift();
+    const heat = Math.max(0, Math.min(1, (speed - style.from) / (style.full - style.from)));
+    if (rolling) fx.trail.push({ x: ball.x, y: ball.y, t: clock, heat });
+    if (rolling && heat && style.drops) drop(ball, speed * dt);
+    while (fx.trail.length && clock - fx.trail[0].t > style.life) fx.trail.shift();
     fx.trailNow = clock;
 
     if (squash && (squash.age += dt) > 0.32) squash = null;

@@ -5,7 +5,7 @@ import { createEffects } from './effects.js';
 import { createInput } from './input.js';
 
 // ready -> swinging -> rolling -> ready | won | failed; failed -> ad -> ready
-export function createGame({ levels, canvas, renderer, audio, store, platform, makeUI }) {
+export function createGame({ levels, canvas, renderer, audio, store, rewards, platform, makeUI }) {
   const fx = createEffects();
   let index = 0;
   let level;
@@ -33,10 +33,17 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
   const startsWorld = (i) => levels[i - 1]?.world !== levels[i].world;
   const isUnlocked = (i) => worldStatus(levels[i].world).open && (startsWorld(i) || store.isCleared(levels[i].id) || store.isCleared(levels[i - 1].id));
   const ui = makeUI({
-    reset, goTo, isUnlocked, toggleMute, visitWorld, worlds, worldStatus,
-    resetProgress() { store.resetProgress(); goTo(0); },
+    reset, goTo, isUnlocked, toggleMute, visitWorld, worlds, worldStatus, wearLooks, stopAiming: () => input.cancel(),
+    resetProgress() { store.resetProgress(); wearLooks(); goTo(0); },
   });
   const input = createInput(canvas, { onPress: audio.unlock, onRelease: release });
+
+  /** Puts the chosen ball, trail and putter on the table. */
+  function wearLooks() {
+    const looks = rewards.looks();
+    renderer.setLooks(looks);
+    fx.setTrail(looks.trail);
+  }
 
   function setPlaying(value) {
     if (value === playing) return;
@@ -165,17 +172,19 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     const crown = strokes <= level.par - RULES.crownMargin;
     const upcoming = worlds[worlds.indexOf(level.world) + 1];
     const wasOpen = upcoming && worldStatus(upcoming).open;
+    const had = rewards.openIds();
     store.record(level.id, strokes, crown);
+    const earned = rewards.openIds().filter((id) => !had.includes(id));
     const opened = upcoming && !wasOpen && worldStatus(upcoming).open;
     ui.showLevel(level, index);
     audio.play('sink');
     if (crown) setTimeout(() => audio.play('crown'), 520);
     fx.sink(sim.cup.x, sim.cup.y, crown);
     setPlaying(false);
-    timer = setTimeout(() => showWin(crown, upcoming, opened), 1000);
+    timer = setTimeout(() => showWin(crown, upcoming, opened, earned), 1000);
   }
 
-  function showWin(crown, upcoming, opened) {
+  function showWin(crown, upcoming, opened, earned) {
     const course = levels.filter((l) => l.world === level.world);
     const last = level === course.at(-1);
     const under = level.par - strokes;
@@ -196,7 +205,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
     else buttons.unshift({ label: 'Back to level 1', action: () => next(() => goTo(levels.indexOf(course[0]))) });
     if (opened || (last && status?.open)) buttons.unshift(visit);
     buttons[0].primary = true;
-    ui.showCard({ title, text, crown, buttons });
+    ui.showCard({ title, text, crown, buttons, earned, next: rewards.next() });
   }
 
   /** Leaves the result card, with room for an ad, then moves on. */
@@ -277,6 +286,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
   }
 
   window.addEventListener('keydown', (e) => {
+    if (ui.collectionOpen()) return; // the collection handles its own keys
     if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (e.code === 'KeyR' && !e.repeat) reset();
     else if (e.code === 'KeyM' && !e.repeat) toggleMute();
@@ -286,6 +296,7 @@ export function createGame({ levels, canvas, renderer, audio, store, platform, m
   document.addEventListener('visibilitychange', () => { if (state !== 'ad') audio.setPaused(document.hidden); });
 
   ui.showMuted(audio.muted);
+  wearLooks();
   const firstOpen = levels.findIndex((l, i) => isUnlocked(i) && !store.isCleared(l.id));
   goTo(Math.max(0, firstOpen));
 

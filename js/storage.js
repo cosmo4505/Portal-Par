@@ -7,7 +7,7 @@ function read() {
 }
 
 export function createStore() {
-  const data = { best: {}, crowns: {}, muted: false, ...read() };
+  const data = { best: {}, crowns: {}, looks: {}, seen: [], muted: false, ...read() };
   const save = () => {
     try { localStorage.setItem(KEY, JSON.stringify(data)); } catch { /* storage blocked */ }
   };
@@ -21,6 +21,10 @@ export function createStore() {
       if (crown) data.crowns[id] = true;
       save();
     },
-    resetProgress() { data.best = {}; data.crowns = {}; save(); },
+    get looks() { return data.looks; },
+    setLook(kind, look) { data.looks[kind] = look; save(); },
+    hasSeen: (id) => data.seen.includes(id),
+    markSeen(ids) { data.seen = [...new Set([...data.seen, ...ids])]; save(); },
+    resetProgress() { Object.assign(data, { best: {}, crowns: {}, looks: {}, seen: [] }); save(); },
   };
 }

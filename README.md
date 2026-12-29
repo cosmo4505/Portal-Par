@@ -24,6 +24,7 @@ Then open http://localhost:5180. It needs a server because levels load as JSON; 
 | `js/physics.js` | The simulation, with no drawing or DOM. Also used by the aim preview and the solver |
 | `js/game.js` | Rules and flow: strokes, win, fail, revive |
 | `js/render.js`, `js/effects.js` | Drawing; trail, squash, particles |
+| `js/rewards.js`, `js/looks.js` | What crowns earn; how each ball, trail and putter is drawn |
 | `js/scenery-space.js` | World 2's look: portals, planets, rocket, glow stars |
 | `js/scenery.js` | Trees, windmill, table props and felt markings |
 | `js/audio.js` | Synthesised sound |
@@ -44,6 +45,10 @@ After changing a level or the physics, check that every level can still be crown
 ```bash
 ./tools/solve.sh
 ```
+
+## Rewards
+
+Crowns earn balls, trails and putters. They are cosmetic only. `REWARDS` in `js/rewards.js` lists what each step gives: `crowns` counts all worlds, `world` asks for every crown in one world. To add an item, list it there, name it in `NAMES`, and draw it in `js/looks.js`.
 
 ## Release
 

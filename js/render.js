@@ -1,6 +1,7 @@
 // Canvas drawing, on two stacked canvases. The board never changes during a level,
 // so it is painted once; each frame redraws only the few things that move.
 import { AIM, BOARD, PHYS } from './config.js';
+import { paintBall, paintClub, paintTrail, roundedRect } from './looks.js';
 import { buildOutline, courseIslands } from './physics.js';
 import { paintSpaceMarkings, drawPortals, drawPlanetPull, SPACE_PIECES } from './scenery-space.js';
 import { paintDecor, paintMarkings, drawMovingDecor } from './scenery.js';
@@ -18,16 +19,6 @@ function seeded(seed) {
     t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
     return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
   };
-}
-
-function roundedRect(c, x, y, w, h, r) {
-  const k = Math.min(r, w / 2, h / 2);
-  c.moveTo(x + k, y);
-  c.arcTo(x + w, y, x + w, y + h, k);
-  c.arcTo(x + w, y + h, x, y + h, k);
-  c.arcTo(x, y + h, x, y, k);
-  c.arcTo(x, y, x + w, y, k);
-  c.closePath();
 }
 
 /** Fills the current clip area with wood grain running along the longer side. */
@@ -63,6 +54,7 @@ export function createRenderer(canvas, stage) {
   let outline = null;
   let view = null;
   let noise = null;
+  let looks = { ball: 'classic', trail: 'chalk', putter: 'steel' };
 
   // ---- view ---------------------------------------------------------------
 
@@ -505,34 +497,6 @@ export function createRenderer(canvas, stage) {
     ctx.restore();
   }
 
-  /** One tapered ribbon, so overlapping pieces never show as beads. */
-  function drawTrail(fx) {
-    const pts = fx.trail;
-    const heat = Math.max(0, ...pts.map((p) => p.heat));
-    if (pts.length < 3 || heat <= 0) return;
-    const left = [];
-    const right = [];
-    for (let i = 0; i < pts.length; i++) {
-      const a = pts[Math.max(0, i - 1)];
-      const b = pts[Math.min(pts.length - 1, i + 1)];
-      const len = Math.hypot(b.x - a.x, b.y - a.y) || 1;
-      const half = PHYS.ballR * 0.85 * Math.max(0, 1 - (fx.trailNow - pts[i].t) / 0.2);
-      const nx = (-(b.y - a.y) / len) * half;
-      const ny = ((b.x - a.x) / len) * half;
-      left.push([pts[i].x + nx, pts[i].y + ny]);
-      right.push([pts[i].x - nx, pts[i].y - ny]);
-    }
-    const head = pts[pts.length - 1];
-    const fade = ctx.createLinearGradient(pts[0].x, pts[0].y, head.x, head.y);
-    fade.addColorStop(0, 'rgba(255,252,236,0)');
-    fade.addColorStop(1, `rgba(255,252,236,${0.45 * heat})`);
-    ctx.fillStyle = fade;
-    ctx.beginPath();
-    for (const [x, y] of left) ctx.lineTo(x, y);
-    for (const [x, y] of right.reverse()) ctx.lineTo(x, y);
-    ctx.fill();
-  }
-
   function drawBall(x, y, scale, shape, fx, shade = 0) {
     const r = PHYS.ballR * scale;
     const l = unturn(LIGHT.x, LIGHT.y);
@@ -552,21 +516,7 @@ export function createRenderer(canvas, stage) {
     ctx.rotate(shape.angle);
     ctx.scale(shape.along, shape.across);
     ctx.rotate(-shape.angle);
-    const body = ctx.createRadialGradient(l.x * r * 0.4, l.y * r * 0.4, r * 0.1, 0, 0, r);
-    body.addColorStop(0, '#ffffff');
-    body.addColorStop(0.6, '#f5efe2');
-    body.addColorStop(1, '#bfb49d');
-    ctx.fillStyle = body;
-    ctx.beginPath();
-    ctx.arc(0, 0, r, 0, 7);
-    ctx.fill();
-    for (const p of fx.dimples) {
-      if (p.z < 0.15) continue;
-      ctx.fillStyle = `rgba(120,104,80,${0.34 * p.z})`;
-      ctx.beginPath();
-      ctx.arc(p.x * r * 0.92, p.y * r * 0.92, r * 0.12, 0, 7);
-      ctx.fill();
-    }
+    paintBall(ctx, looks.ball, r, l, fx);
     if (shade) {
       ctx.fillStyle = `rgba(10,20,13,${shade})`;
       ctx.beginPath();
@@ -636,41 +586,14 @@ export function createRenderer(canvas, stage) {
     ctx.stroke();
   }
 
-  /** Top-down putter. `gap` is the space between the club face and the ball. */
+  /** `gap` is the space between the club face and the ball. */
   function drawClub(x, y, dx, dy, gap, alpha) {
     ctx.save();
     ctx.globalAlpha = alpha;
     ctx.translate(x, y);
     ctx.rotate(Math.atan2(dy, dx));
     ctx.translate(-PHYS.ballR - gap, 0);
-    // Shaft, rising towards the player and so casting a longer shadow.
-    ctx.lineCap = 'round';
-    shadow(ctx, 14, 0.35, 8);
-    ctx.strokeStyle = '#d5d9dc';
-    ctx.lineWidth = 4;
-    ctx.beginPath();
-    ctx.moveTo(-7, 13);
-    ctx.lineTo(-34, 98);
-    ctx.stroke();
-    ctx.strokeStyle = '#2b2320';
-    ctx.lineWidth = 8.500;
-    ctx.beginPath();
-    ctx.moveTo(-34, 98);
-    ctx.lineTo(-51, 150);
-    ctx.stroke();
-    // Head.
-    shadow(ctx, 5, 0.45, 6);
-    const steel = ctx.createLinearGradient(-14, 0, 0, 0);
-    steel.addColorStop(0, '#8d9498');
-    steel.addColorStop(0.7, '#e9edef');
-    steel.addColorStop(1, '#ffffff');
-    ctx.fillStyle = steel;
-    ctx.beginPath();
-    roundedRect(ctx, -14, -20, 14, 40, 4);
-    ctx.fill();
-    noShadow(ctx);
-    ctx.fillStyle = '#d8503f';
-    ctx.fillRect(-12, -1.3, 11, 2.600);
+    paintClub(ctx, looks.putter, { shadow, noShadow });
     ctx.restore();
   }
 
@@ -755,7 +678,7 @@ export function createRenderer(canvas, stage) {
 
     drawPlanetPull(ctx, sim.planets, clock);
     drawPortals(ctx, sim.portals, clock, decorKit());
-    drawTrail(fx);
+    paintTrail(ctx, looks.trail, fx.trail, fx.trailNow);
     drawGates(sim);
     drawMovingDecor(ctx, level, sim.gates[0]?.clock ?? clock, decorKit());
     if (aim) drawAim(sim, aim);
@@ -773,6 +696,7 @@ export function createRenderer(canvas, stage) {
 
   const api = {
     draw,
+    setLooks(next) { looks = next; },
     setLevel(next) { level = next; outline = buildOutline(level); paintBoard(); },
     /** Finger travel for a full-power shot, in CSS pixels. */
     get fullPullPx() { return Math.max(110, Math.min(200, Math.min(window.innerWidth, window.innerHeight) * 0.34)); },
